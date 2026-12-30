@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "platform": "windows",
+  "branch": "windows",
+  "displayName": "星枢 XingShu · Windows",
+  "status": "planned",
+  "workspace": "platforms/windows",
+  "ui": {
+    "style": "Fluent 2 · 清透浅色 / Mica",
+    "signature": "顶部居中胶囊搜索、淡薰衣草侧栏、右侧通透 Codex 面板",
+    "primaryBreakpoints": ["desktop"]
+  },
+  "designReferences": [
+    "design/screens/win-01-today-codex.png",
+    "design/screens/win-02-work-board.png",
+    "design/screens/win-03-calendar-energy.png",
+    "design/screens/win-04-codex-studio.png",
+    "design/screens/win-05-sync-storage.png"
+  ],
+  "ci": {
+    "runner": "windows-latest"
+  },
+  "rustTargets": ["x86_64-pc-windows-msvc"],
+  "release": {
+    "tagPrefix": "windows-v",
+    "artifactFormats": ["msi", "nsis"],
+    "signing": "Authenticode 代码签名证书"
+  }
+}
