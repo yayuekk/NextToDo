@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "platform": "android",
+  "branch": "android",
+  "displayName": "星枢 XingShu · Android",
+  "status": "planned",
+  "workspace": "platforms/android",
+  "ui": {
+    "style": "Material 3 Expressive · 清透浅色",
+    "signature": "淡紫药丸导航、极光胶囊 FAB、浅紫/薄荷/暖杏桌面小组件",
+    "primaryBreakpoints": ["mobile"]
+  },
+  "designReferences": [
+    "design/screens/android-01-work-notes-widgets.png",
+    "design/screens/android-02-today-ledger-sync.png"
+  ],
+  "ci": {
+    "runner": "ubuntu-latest"
+  },
+  "rustTargets": ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"],
+  "release": {
+    "tagPrefix": "android-v",
+    "artifactFormats": ["aab", "apk"],
+    "signing": "Android 上传密钥 + Google Play App Signing"
+  }
+}
