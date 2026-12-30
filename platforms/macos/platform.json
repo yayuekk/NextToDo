@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "platform": "macos",
+  "branch": "macos",
+  "displayName": "星枢 XingShu · macOS",
+  "status": "planned",
+  "workspace": "platforms/macos",
+  "ui": {
+    "style": "macOS Vibrancy · 三栏检查器",
+    "signature": "左上红绿灯、淡薰衣草 Vibrancy 侧栏、纯白内容区与右侧检查器",
+    "primaryBreakpoints": ["desktop"]
+  },
+  "designReferences": [
+    "design/screens/mac-01-ledger.png",
+    "design/screens/mac-02-ledger-plan.png",
+    "design/screens/mac-03-todo.png",
+    "design/screens/mac-04-notes.png"
+  ],
+  "ci": {
+    "runner": "macos-latest"
+  },
+  "rustTargets": ["aarch64-apple-darwin", "x86_64-apple-darwin"],
+  "release": {
+    "tagPrefix": "macos-v",
+    "artifactFormats": ["dmg", "app"],
+    "signing": "Apple Developer ID 签名 + Notarization 公证"
+  }
+}

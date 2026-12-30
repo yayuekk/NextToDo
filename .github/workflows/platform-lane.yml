@@ -1,0 +1,50 @@
+name: macOS Platform Lane
+
+on:
+  push:
+    branches: [macos]
+  pull_request:
+    branches: [macos]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-lane-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  platform-lane:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate macOS platform manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const expected = { platform: 'macos', branch: 'macos', tagPrefix: 'macos-v', runner: 'macos-latest' };
+          const m = JSON.parse(fs.readFileSync('platforms/macos/platform.json', 'utf8'));
+          if (m.platform !== expected.platform || m.branch !== expected.branch || m.release?.tagPrefix !== expected.tagPrefix || m.ci?.runner !== expected.runner) {
+            console.error('Unexpected macOS platform manifest:', m);
+            process.exit(1);
+          }
+          const refs = Array.isArray(m.designReferences) ? m.designReferences : [];
+          const missing = refs.filter((p) => !fs.existsSync(path.resolve(p)));
+          if (refs.length === 0 || missing.length > 0) {
+            console.error('macOS design references are missing or invalid:', missing);
+            process.exit(1);
+          }
+          console.log(`macOS platform lane manifest OK: ${m.displayName} (${refs.length} design references)`);
+          NODE
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test shared Rust core on macOS
+        run: cargo test --workspace
