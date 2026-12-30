@@ -1,0 +1,81 @@
+/* 星枢 XingShu · 设计 Token（清透星轨 Cloud Orbit）
+ * 以第一版 macOS / iOS 风格为蓝本：云雾白 + 淡薰衣草侧栏 + 纯白柔和卡片 + 晶莹紫青极光 */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased}
+svg.ic{flex:none;display:inline-block;vertical-align:middle}
+
+:root{
+  --brand:#7C5CFF;
+  --brand-2:#22D3EE;
+  --grad-ai:linear-gradient(135deg,#7C5CFF 0%,#5B86FF 52%,#22D3EE 100%);
+  --grad-warm:linear-gradient(135deg,#7C5CFF 0%,#9A7BFF 100%);
+  --green:#10B981; --amber:#F59E0B; --rose:#F43F5E; --sky:#0EA5E9; --violet:#7C5CFF;
+  --green-s:rgba(16,185,129,.12); --amber-s:rgba(245,158,11,.13); --rose-s:rgba(244,63,94,.11);
+  --sky-s:rgba(14,165,233,.12); --violet-s:rgba(124,92,255,.12); --peach-s:rgba(124,92,255,.11);
+}
+
+/* —— 主推浅色主题「清透云雾 · Cloud Light」（源自第一版 macOS & iOS） —— */
+.theme-light{
+  --bg:#F6F5FA; --bg-elev:#FFFFFF; --card:#FFFFFF; --card-solid:#FFFFFF;
+  --surface2:#F1EFF9; --border:rgba(42,32,88,.075); --border-strong:rgba(42,32,88,.14);
+  --text:#1D1C26; --muted:rgba(29,28,38,.58); --faint:rgba(29,28,38,.40);
+  --hover:rgba(124,92,255,.05); --select:rgba(124,92,255,.11); --chip:#F1EFF9;
+  --green-t:#059669; --amber-t:#C27803; --rose-t:#E11D48; --sky-t:#0284C7; --violet-t:#6344E8; --peach-t:#6344E8;
+  --shadow:0 6px 22px -10px rgba(68,52,130,.12);
+  --card-warm:linear-gradient(135deg,#F6F3FF 0%,#EEF9FF 100%);
+  --card-mint:linear-gradient(135deg,#EFFCF7 0%,#F2F6FF 100%);
+}
+
+/* —— 可选深色主题「星夜极光」 —— */
+.theme-dark{
+  --bg:#12131C; --bg-elev:#191B28; --card:rgba(255,255,255,.045); --card-solid:#1A1C2A;
+  --surface2:rgba(255,255,255,.07); --border:rgba(255,255,255,.09); --border-strong:rgba(255,255,255,.16);
+  --text:#ECEEF7; --muted:rgba(236,238,247,.62); --faint:rgba(236,238,247,.40);
+  --hover:rgba(255,255,255,.05); --select:rgba(124,92,255,.20); --chip:rgba(255,255,255,.08);
+  --green-t:#6EE7B7; --amber-t:#FCD34D; --rose-t:#FDA4AF; --sky-t:#7DD3FC; --violet-t:#C4B5FD; --peach-t:#C4B5FD;
+  --shadow:0 12px 30px -14px rgba(0,0,0,.6);
+  --card-warm:linear-gradient(135deg,rgba(124,92,255,.14),rgba(34,211,238,.08));
+  --card-mint:linear-gradient(135deg,rgba(16,185,129,.12),rgba(34,211,238,.08));
+}
+
+/* —— 通用组件（轻盈、圆润、精致通透） —— */
+.row{display:flex;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.tnum{font-variant-numeric:tabular-nums}
+.b{font-weight:600} .xs{font-size:11.5px} .sm{font-size:12.5px}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card.warm{background:var(--card-warm)}
+.card.mint{background:var(--card-mint)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;background:var(--chip);color:var(--muted);white-space:nowrap;font-weight:500}
+.chip.green{background:var(--green-s);color:var(--green-t)}
+.chip.amber{background:var(--amber-s);color:var(--amber-t)}
+.chip.rose{background:var(--rose-s);color:var(--rose-t)}
+.chip.sky{background:var(--sky-s);color:var(--sky-t)}
+.chip.violet{background:var(--violet-s);color:var(--violet-t)}
+.chip.peach{background:var(--violet-s);color:var(--violet-t)}
+.chip.line{background:transparent;border:1px solid var(--border-strong)}
+.prio{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:26px;padding:0 7px;border-radius:99px;font-size:10.5px;font-weight:700}
+.prio.p0{background:#FFE0E6;color:#BE123C} .prio.p1{background:#FFEDD5;color:#C2410C}
+.prio.p2{background:#FEF3C7;color:#A16207} .prio.p3{background:var(--chip);color:var(--muted)}
+.bar{height:7px;border-radius:99px;background:var(--chip);overflow:hidden;display:flex;gap:3px}
+.bar>i{display:block;height:100%;border-radius:99px}
+.btn{height:31px;padding:0 13px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;border:1px solid var(--border);background:var(--card-solid);color:var(--text);white-space:nowrap;font-family:inherit;font-weight:500}
+.btn.pri{background:#7C5CFF;border-color:transparent;color:#fff;font-weight:600;box-shadow:0 6px 16px -6px rgba(124,92,255,.55)}
+.btn.ai{background:var(--grad-ai);border:0;color:#fff;font-weight:600;box-shadow:0 6px 18px -6px rgba(124,92,255,.55)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.ai-border{border:1.5px solid transparent!important;background:linear-gradient(var(--card-solid),var(--card-solid)) padding-box,var(--grad-ai) border-box!important}
+.ai-text{background:linear-gradient(90deg,#6D4AFF,#06B6D4);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.theme-dark .ai-text{background:linear-gradient(90deg,#A58EFF,#22D3EE);-webkit-background-clip:text;background-clip:text}
+.orb{border-radius:50%;background:radial-gradient(circle at 30% 26%,#FFFFFF 0,#E6DDFF 16%,#7C5CFF 48%,#22D3EE 100%);box-shadow:0 0 0 1px rgba(124,92,255,.28),0 8px 24px -4px rgba(124,92,255,.55);flex:none}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.check{width:17px;height:17px;border-radius:50%;border:1.7px solid var(--border-strong);flex:none;display:inline-grid;place-items:center}
+.check.done{background:var(--green);border-color:var(--green);color:#fff}
+.energy{display:inline-flex;align-items:center;gap:0}
+.energy.green{color:var(--green-t)} .energy.amber{color:var(--amber-t)} .energy.rose{color:var(--rose-t)} .energy.sky{color:var(--sky-t)}
+.kbd{font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--chip);color:var(--muted);border:1px solid var(--border)}
+.divider{height:1px;background:var(--border)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8B72FF,#38BDF8);flex:none}
+.ai-mark{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--violet-t);font-weight:500}

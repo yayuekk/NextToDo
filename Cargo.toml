@@ -1,0 +1,50 @@
+[workspace]
+members = [
+    "crates/xs-domain",
+    "crates/xs-design",
+    "crates/xs-store",
+    "crates/xs-core",
+    "crates/xs-modules",
+    "crates/xs-mcp",
+    "apps/server",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+# 统一管理公共依赖版本，避免 workspace 内重复编译同一 crate 的多个版本
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+xs-domain = { path = "crates/xs-domain" }
+xs-design = { path = "crates/xs-design" }
+xs-store = { path = "crates/xs-store" }
+xs-core = { path = "crates/xs-core" }
+xs-modules = { path = "crates/xs-modules" }
+xs-mcp = { path = "crates/xs-mcp" }
+
+# ====== Rust 编译时间优化方案（取自 Code-IDE 实践） ======
+# 1. 日常 release/验证构建关闭 LTO、保持 16 个并行 codegen 单元，速度提升数倍
+[profile.release]
+opt-level = 2
+lto = false
+codegen-units = 16
+strip = true
+panic = "abort"
+
+# 2. 真正对外发布包时使用 `cargo build --profile dist` 再开启 thin LTO
+[profile.dist]
+inherits = "release"
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+# 3. 第三方依赖包不生成完整调试符号，大幅缩短 dev 链接时间与 target 体积；
+#    工作区自己的 crate 依然保留完整 debug info 方便断点调试
+[profile.dev.package."*"]
+debug = 0

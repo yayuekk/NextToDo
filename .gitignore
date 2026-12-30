@@ -22,3 +22,36 @@ rustc-ice-*.txt
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# ===== XingShu / NextToDo =====
+# Tauri / Node / frontend build output
+node_modules/
+dist/
+.tauri/
+*.tsbuildinfo
+
+# Local runtime data, databases, and signing material
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.p12
+*.pfx
+*.mobileprovision
+*.keystore
+*.jks
+
+# Local platform release output
+artifacts/
+release/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

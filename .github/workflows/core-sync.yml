@@ -1,0 +1,67 @@
+name: Core Sync Guard
+
+on:
+  push:
+    branches: [main, windows, macos, ios, android]
+  pull_request:
+    branches: [main, windows, macos, ios, android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enforce shared core equals main on platform branches
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          PUSH_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --quiet
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            target="$PR_BASE"
+          else
+            target="$PUSH_REF"
+          fi
+
+          if [ "$target" = "main" ] || [ -z "$target" ]; then
+            echo "Target is '$target': shared-core changes land on main first, so no platform invariant applies here."
+            exit 0
+          fi
+
+          mapfile -t core_paths < <(grep -vE '^[[:space:]]*(#|$)' scripts/core-paths.txt)
+          if [ "${#core_paths[@]}" -eq 0 ]; then
+            echo "::error title=Empty core contract::scripts/core-paths.txt did not yield any paths."
+            exit 1
+          fi
+
+          changed="$(git diff --name-only origin/main HEAD -- "${core_paths[@]}")"
+          if [ -n "$changed" ]; then
+            echo "::error title=Shared core drift::Branch '$target' differs from main in shared-core paths. Land core changes on main, then sync the platform branch."
+            printf '%s\n' "$changed"
+            git diff --stat origin/main HEAD -- "${core_paths[@]}"
+            exit 1
+          fi
+
+          echo "OK: '$target' keeps every shared-core path identical to main."
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test Rust workspace
+        run: cargo test --workspace

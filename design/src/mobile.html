@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>星枢 · 移动端</title>
+<link rel="stylesheet" href="tokens.css" />
+<script src="icons.js"></script>
+<style>
+html,body{width:1280px;height:840px;overflow:hidden}
+body{font-size:13px;line-height:1.45;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.stage-ios{background:radial-gradient(900px 520px at 14% 8%,rgba(124,92,255,.16),transparent 58%),radial-gradient(850px 520px at 88% 92%,rgba(34,211,238,.14),transparent 58%),#ECEAF6}
+.stage-android{background:radial-gradient(900px 520px at 14% 8%,rgba(124,92,255,.16),transparent 58%),radial-gradient(850px 520px at 88% 92%,rgba(34,211,238,.14),transparent 58%),#EAEBF6}
+.stage-head{width:1160px;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.stage-ios .stage-head,.stage-android .stage-head{color:#1D1C26}
+.phones{display:flex;gap:44px;align-items:flex-start}
+.pwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12.5px;font-weight:600;opacity:.72;color:#1D1C26}
+.phone{width:340px;height:700px;border-radius:48px;padding:10px;box-shadow:0 28px 60px -18px rgba(48,38,96,.28),0 0 0 1px rgba(255,255,255,.2) inset;flex:none}
+.phone-ios{background:#1E1E22}
+.phone-and{background:#23232A;border-radius:42px}
+.screen{width:100%;height:100%;border-radius:39px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phone-and .screen{border-radius:33px}
+.p-ios{--font:-apple-system,'SF Pro Text','PingFang SC','Microsoft YaHei UI',sans-serif;--r:20px;--r-s:12px}
+.p-and{--font:'Google Sans','Roboto','Noto Sans SC','Microsoft YaHei UI',sans-serif;--r:20px;--r-s:12px}
+/* status bars */
+.sbar-ios{height:44px;padding:14px 24px 0;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;flex:none}
+.island{width:96px;height:24px;border-radius:99px;background:#111114}
+.sbar-and{height:34px;padding:10px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;flex:none}
+.punch{width:12px;height:12px;border-radius:50%;background:#111114}
+/* iOS Liquid Glass Tab Bar */
+.ios-tabs{position:absolute;bottom:18px;left:16px;right:82px;height:58px;border-radius:99px;background:rgba(255,255,255,.80);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.95);box-shadow:0 12px 30px -10px rgba(68,52,130,.22);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:rgba(29,28,38,.52)}
+.ios-tabs .on{color:#6D4AFF;font-weight:600}
+.ios-tabs>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ios-orb{position:absolute;bottom:18px;right:16px;width:58px;height:58px;border-radius:50%;background:var(--grad-ai);box-shadow:0 10px 26px -6px rgba(124,92,255,.65);display:grid;place-items:center;color:#fff}
+.home-ind{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:110px;height:4px;border-radius:99px;background:rgba(29,28,38,.2)}
+.theme-dark .home-ind{background:rgba(255,255,255,.28)}
+/* Android M3 Light Nav Bar */
+.and-nav{position:absolute;bottom:0;left:0;right:0;height:72px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid rgba(42,32,88,.07);display:flex;justify-content:space-around;align-items:center;padding-bottom:6px;font-size:11px;color:rgba(29,28,38,.55)}
+.and-nav>div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.and-nav .pill{width:54px;height:28px;border-radius:99px;display:grid;place-items:center}
+.and-nav .on{color:#5B3FE0;font-weight:600}
+.and-nav .on .pill{background:#EAE4FF;color:#5B3FE0}
+.and-fab{position:absolute;right:16px;bottom:86px;height:50px;padding:0 18px;border-radius:99px;background:var(--grad-ai);color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 26px -6px rgba(124,92,255,.55)}
+/* helpers */
+.pad{padding:0 18px}
+.mcard{background:#fff;border-radius:20px;padding:13px 15px;box-shadow:0 6px 20px -8px rgba(68,52,130,.12)}
+.dcard{background:#fff;border-radius:20px;padding:13px 15px;border:1px solid rgba(42,32,88,.07);box-shadow:0 6px 18px -10px rgba(68,52,130,.12)}
+</style>
+</head>
+<body>
+<div class="stage-head" id="head"></div>
+<div class="phones" id="phones"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const set = Q.get('set') || 'ios-1';
+const C = { g:'var(--green)', a:'var(--amber)', r:'var(--rose)', s:'var(--sky)', v:'var(--brand)' };
+
+function iosFrame(body, opts = {}) {
+  const dark = opts.dark;
+  const bg = opts.bg || (dark ? '#11121B' : '#F6F5FA');
+  const col = dark ? '#FFFFFF' : '#1D1C26';
+  const tabs = opts.tab ? `
+    <div class="ios-tabs">
+      ${[['today','today','今天'],['calendar','calendar','日历'],['work','work','事项'],['ledger','ledger','账本']].map(([id,ic,l])=>`<div class="${opts.tab===id?'on':''}">${ico(ic,18)}${l}</div>`).join('')}
+    </div>
+    <div class="ios-orb">${ico('spark',22)}</div>` : '';
+  return `<div class="phone phone-ios p-ios ${dark?'theme-dark':'theme-light'}"><div class="screen" style="background:${bg};color:${col}">
+    <div class="sbar-ios"><span>9:41</span><span class="island"></span><span style="font-size:11px">5G ▮</span></div>
+    ${body}${tabs}<div class="home-ind"></div>
+  </div></div>`;
+}
+
+function andFrame(body, opts = {}) {
+  const dark = opts.dark;
+  const bg = opts.bg || (dark ? '#12131C' : '#F6F5FA');
+  const col = dark ? '#FFFFFF' : '#1D1C26';
+  const nav = opts.tab ? `
+    <div class="and-nav">
+      ${[['today','today','今天'],['work','work','事项'],['calendar','calendar','日历'],['ledger','ledger','账本'],['notes','notes','笔记']].map(([id,ic,l])=>`<div class="${opts.tab===id?'on':''}"><span class="pill">${ico(ic,18)}</span>${l}</div>`).join('')}
+    </div>` : '';
+  const fab = opts.fab ? `<div class="and-fab">${ico('spark',17)}问 Codex</div>` : '';
+  return `<div class="phone phone-and p-and ${dark?'theme-dark':'theme-light'}"><div class="screen" style="background:${bg};color:${col}">
+    <div class="sbar-and"><span>9:41</span><span class="punch"></span><span style="font-size:11px">5G ▮</span></div>
+    ${body}${fab}${nav}<div class="home-ind"></div>
+  </div></div>`;
+}
+
+/* ==================== iOS 屏幕 ==================== */
+const iosCalendar = iosFrame(`
+  <div class="pad" style="padding-top:8px">
+    <div class="row"><div class="grow"><div style="font-size:12px;color:#7C5CFF;font-weight:600">2026年12月</div><div style="font-size:26px;font-weight:700;line-height:1.15">日历</div></div><span class="chip violet">${ico('bolt',11)} 精力视图</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:12px;font-size:11px">
+      ${[['一',28,C.g],['二',29,C.a],['三',30,C.a,true],['四',31,C.r],['五',1,C.g],['六',2,C.g],['日',3,C.g]].map(([d,n,c,on])=>`
+        <div><div style="opacity:.45">${d}</div><div style="margin:4px auto 3px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;${on?'background:var(--grad-ai);color:#fff':''}">${n}</div><span class="dot" style="background:${c};width:5px;height:5px"></span></div>`).join('')}
+    </div>
+    <div class="mcard" style="margin-top:12px">
+      <div class="row" style="font-size:12px"><span style="opacity:.6">今日精力占用</span><span style="margin-left:auto"><b class="tnum" style="color:var(--amber-t)">8</b><span style="opacity:.45"> / 10</span></span></div>
+      <div style="margin-top:7px">${bar([[50,C.g],[30,C.a]])}</div>
+      <div style="font-size:11px;opacity:.5;margin-top:5px">晚上还剩 2 点 · 适合轻松事务</div>
+    </div>
+    <div class="col" style="gap:9px;margin-top:12px;font-size:12.5px">
+      ${[
+        ['10:00','XS-128 同步引擎设计','2 小时 · 深度工作 · 关联笔记',3,'green',C.g],
+        ['12:00','午饭 · 和府捞面','已记账 ¥38 · 微信',0,'', '#CBD5E1'],
+        ['15:00','需求评审会','进行中 · 剩余 32 分钟',2,'amber',C.a],
+        ['19:30','健身 · 腿部','体力 · 连续打卡 12 天',1,'sky',C.s],
+      ].map(([t,ti,sub,e,tn,col])=>`
+        <div class="row" style="align-items:stretch;gap:10px"><span class="tnum" style="width:38px;font-size:11.5px;opacity:.45;padding-top:8px">${t}</span>
+        <div class="grow" style="background:${tn?`var(--${tn}-s)`:'#fff'};border-left:3px solid ${col};border-radius:12px;padding:9px 11px">
+          <div class="row"><b class="grow ellipsis">${ti}</b>${e?energy(e,tn,10):''}</div>
+          <div style="font-size:11px;opacity:.55;margin-top:2px">${sub}</div>
+        </div></div>`).join('')}
+    </div>
+  </div>`, { tab: 'calendar' });
+
+const iosNewEvent = iosFrame(`
+  <div style="position:absolute;inset:44px 0 0;background:rgba(27,26,35,.32)">
+    <div style="position:absolute;left:0;right:0;bottom:0;top:16px;background:#F4F3FA;border-radius:26px 26px 0 0;padding:10px 18px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="width:36px;height:4px;border-radius:99px;background:rgba(0,0,0,.15);margin:0 auto"></div>
+      <div class="row" style="font-size:14px"><span style="color:#7C5CFF">取消</span><b style="margin:0 auto">新建安排</b><span style="color:#7C5CFF;font-weight:600">添加</span></div>
+      <div class="mcard" style="padding:0;overflow:hidden;font-size:13px">
+        <div style="padding:11px 14px;font-weight:600;border-bottom:1px solid var(--border)">写同步模块单元测试</div>
+        <div class="row" style="padding:10px 14px;border-bottom:1px solid var(--border)"><span style="opacity:.55">时间</span><span style="margin-left:auto">12月31日 14:00–16:00</span></div>
+        <div class="row" style="padding:10px 14px;border-bottom:1px solid var(--border)"><span style="opacity:.55">关联事项</span><span style="margin-left:auto;color:#7C5CFF;font-weight:600">XS-131</span></div>
+        <div class="row" style="padding:10px 14px"><span style="opacity:.55">类型</span><span style="margin-left:auto">深度工作（消耗 3 点）</span></div>
+      </div>
+      <div>
+        <div style="font-size:12px;opacity:.55;margin-bottom:7px;padding-left:4px">这件事你有精力完成吗？</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px">
+          <div class="mcard" style="padding:10px 6px"><div style="margin-bottom:4px">${energy(3,'green',13)}</div>充沛</div>
+          <div class="mcard" style="padding:10px 6px;background:var(--amber-s);box-shadow:0 0 0 2px var(--amber)"><div style="margin-bottom:4px">${energy(2,'amber',13)}</div><b>一般</b></div>
+          <div class="mcard" style="padding:10px 6px"><div style="margin-bottom:4px">${energy(1,'rose',13)}</div>勉强</div>
+        </div>
+      </div>
+      <div class="mcard" style="font-size:12px">
+        <div class="row"><span style="opacity:.6">12月31日 加入后精力占用</span><span style="margin-left:auto"><b class="tnum" style="color:var(--rose-t)">10</b> / 10</span></div>
+        <div style="margin-top:7px">${bar([[40,C.g],[30,C.a],[30,C.r]])}</div>
+        <div style="color:var(--rose-t);font-size:11.5px;margin-top:6px">午后是你的精力低谷，深度工作历史完成率仅 41%</div>
+      </div>
+      <div class="mcard ai-border" style="font-size:12px">
+        <div class="row">${ico('spark',14,'style="color:#7C5CFF"')}<span class="ai-text">Codex 推荐的最佳时段</span></div>
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+          <span class="chip green">1月2日 09:30 ${energy(3,'green',10)}</span>
+          <span class="chip">31日 10:00 ${energy(2,'green',10)}</span>
+        </div>
+      </div>
+    </div>
+  </div>`);
+
+const iosCodex = iosFrame(`
+  <div class="pad col" style="flex:1;padding-top:22px;padding-bottom:26px">
+    <div style="text-align:center">
+      <div class="orb" style="width:68px;height:68px;margin:0 auto"></div>
+      <div style="font-size:12.5px;opacity:.6;margin-top:12px">正在连接桌面主机 Codex · 局域网</div>
+      <div style="font-size:17px;font-weight:600;margin-top:10px;line-height:1.45">“午饭和府捞面 38 微信付的，<br/>再提醒我明天晚上给妈妈打电话”</div>
+    </div>
+    <div class="col" style="gap:10px;margin-top:22px">
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px">
+        <div class="row xs" style="opacity:.6"><span>${ico('ledger',12)} 记账 · 支出</span><span style="margin-left:auto">规则自动分类</span></div>
+        <div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:14px">🍜 午饭 · 和府捞面</b><div class="xs" style="opacity:.55;margin-top:2px">餐饮 › 午餐 · 微信 · 今天 12:10</div></div><b class="tnum" style="font-size:20px;color:#FDA4AF">-38.00</b></div>
+      </div>
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px">
+        <div class="row xs" style="opacity:.6"><span>${ico('todo',12)} 待办 · 提醒</span><span style="margin-left:auto">${energy(1,'green',10)} 轻松</span></div>
+        <div class="row" style="margin-top:6px"><b style="font-size:14px" class="grow">给妈妈打电话</b><span class="xs" style="opacity:.7">明天 19:00</span></div>
+      </div>
+      <div class="xs" style="opacity:.65;padding:0 4px;line-height:1.5">${ico('spark',12,'style="color:#22D3EE"')} 提示：本月餐饮预算已用 118%，这笔将计入超支部分。</div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="row" style="gap:10px">
+      <div style="flex:1;height:46px;border-radius:99px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;font-weight:600">修改</div>
+      <div style="flex:2;height:46px;border-radius:99px;background:var(--grad-ai);display:grid;place-items:center;font-weight:600">确认应用 2 项</div>
+    </div>
+  </div>`, { dark: true, bg: 'radial-gradient(360px 280px at 50% 6%,rgba(124,92,255,.45),transparent 70%),radial-gradient(300px 260px at 85% 95%,rgba(34,211,238,.26),transparent 70%),#0E1019' });
+
+const iosToday = iosFrame(`
+  <div class="pad col" style="gap:12px;padding-top:8px">
+    <div class="row"><div class="grow"><div style="font-size:12px;opacity:.5">12月30日 星期三</div><div style="font-size:26px;font-weight:700">今天</div></div><span class="avatar" style="width:34px;height:34px">Ya</span></div>
+    <div class="mcard">
+      <div class="row sm"><b>今日精力</b><span style="margin-left:auto"><b class="tnum" style="color:var(--amber-t)">8</b> / 10</span></div>
+      <div style="margin-top:8px">${bar([[50,C.g],[30,C.a]])}</div>
+      <div class="xs muted" style="margin-top:6px">下一场：15:00 需求评审会（32 分钟后）</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="mcard"><div class="xs muted">本月支出</div><div class="tnum" style="font-size:20px;font-weight:700;margin-top:2px">¥8,420</div><div style="margin-top:6px">${bar([[84,C.a]])}</div><div class="xs rose" style="color:var(--rose-t);margin-top:4px">餐饮超 18%</div></div>
+      <div class="mcard"><div class="xs muted">迭代 14</div><div class="tnum" style="font-size:20px;font-weight:700;margin-top:2px">9 / 19</div><div style="margin-top:6px">${bar([[47,C.v]])}</div><div class="xs muted" style="margin-top:4px">3 项进行中</div></div>
+    </div>
+    <div class="mcard col" style="gap:9px">
+      <div class="row sm"><b>待办</b><span class="xs muted" style="margin-left:auto">4 项</span></div>
+      <div class="row sm"><span class="check"></span><span class="grow">续费域名 xingshu.app</span><span class="chip rose">今天</span></div>
+      <div class="row sm"><span class="check"></span><span class="grow">整理 12 月发票</span>${energy(1,'green',10)}</div>
+      <div class="row sm"><span class="check"></span><span class="grow">给妈妈打电话</span><span class="xs muted">19:00</span></div>
+      <div class="row sm muted"><span class="check done">${ico('task',10)}</span><s class="grow">交房租 ¥3,800</s><span class="ai-mark">${ico('spark',10)}</span></div>
+    </div>
+    <div class="mcard ai-border row" style="gap:10px">
+      <div class="orb" style="width:28px;height:28px"></div>
+      <div class="grow xs"><b>Codex 有 1 条排程建议</b><div class="muted">把明天评审挪到上午精力高峰</div></div>
+      ${ico('chevR',15)}
+    </div>
+  </div>`, { tab: 'today' });
+
+const iosLedger = iosFrame(`
+  <div class="pad col" style="gap:11px;padding-top:8px">
+    <div class="row"><div class="grow"><div style="font-size:12px;color:#7C5CFF;font-weight:600">2026年12月</div><div style="font-size:26px;font-weight:700">账本</div></div><span class="btn pri" style="height:30px;border-radius:99px">${ico('plus',13)} 记一笔</span></div>
+    <div class="mcard" style="background:linear-gradient(135deg,#7C5CFF 0%,#38BDF8 100%);color:#fff">
+      <div class="row xs" style="opacity:.7"><span>本月支出</span><span style="margin-left:auto">净资产 ¥186,240</span></div>
+      <div class="tnum" style="font-size:28px;font-weight:700;margin-top:4px">¥8,420<span style="font-size:15px;opacity:.55">.50</span></div>
+      <div style="margin-top:10px">${bar([[84,'linear-gradient(90deg,#10B981,#F59E0B)']])}</div>
+      <div class="row xs" style="opacity:.75;margin-top:6px"><span>预算 ¥10,000</span><span style="margin-left:auto">储蓄率 65.8%</span></div>
+    </div>
+    <div class="row" style="gap:6px"><span class="chip violet">流水</span><span class="chip">预算信封</span><span class="chip">目标</span><span class="chip">预测</span></div>
+    <div class="mcard" style="padding:4px 14px">
+      ${[
+        ['🍜','午饭 · 和府捞面','微信 · 12:10','-38.00','rose'],
+        ['☕','咖啡 · Manner','微信 · 09:20','-20.00','rose'],
+        ['🎬','Netflix 订阅','招行 · Codex: 未观看','-68.00','rose'],
+        ['↔','转入旅行基金','工资卡 → 旅行','2,000',''],
+        ['💼','12月工资','工资卡','+24,600','green'],
+      ].map(([ic,t,s,a,c],i)=>`<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--border)':''}"><span style="width:30px;height:30px;border-radius:9px;background:#F4F3FA;display:grid;place-items:center">${ic}</span><div class="grow"><div class="sm b">${t}</div><div class="xs muted">${s}</div></div><b class="tnum sm" style="color:${c?`var(--${c}-t)`:'var(--muted)'}">${a}</b></div>`).join('')}
+    </div>
+  </div>`, { tab: 'ledger' });
+
+const iosNotes = iosFrame(`
+  <div class="pad col" style="gap:10px;padding-top:8px">
+    <div class="row" style="color:#7C5CFF;font-size:13px">${ico('back',16)} 会议<span style="margin-left:auto;color:var(--muted)">${ico('more',18)}</span></div>
+    <div style="font-size:22px;font-weight:700">需求评审 · 12/30</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip violet">#会议</span><span class="chip violet">#星枢</span><span class="chip">${ico('calendar',11)} 15:00 评审会</span></div>
+    <div style="font-size:13.5px;line-height:1.65;color:#2D2B38">同步方案采用 <span style="color:#6A48E8;border-bottom:1px dashed">[[op-log 方案]]</span>，字段级合并，富文本走 CRDT，冲突进入冲突收件箱。</div>
+    <div class="b sm" style="margin-top:4px">行动项</div>
+    <div class="mcard col" style="gap:8px;font-size:13px">
+      <div class="row"><span class="check" style="border-radius:5px"></span><span class="grow">修复离线重复流水</span><span class="chip rose">XS-142</span></div>
+      <div class="row"><span class="check" style="border-radius:5px"></span><span class="grow">补充 HLC 时钟漂移测试</span></div>
+      <div class="row"><span class="check" style="border-radius:5px"></span><span class="grow">评估 S3 成本 ≤ ¥50/月</span></div>
+    </div>
+    <div class="mcard">
+      <div class="xs muted">${ico('ledger',11)} 嵌入 · 本月星枢项目花费</div>
+      <div class="row" style="margin-top:4px"><b class="tnum" style="font-size:18px">¥1,284.40</b><span class="xs muted" style="margin-left:auto">3 笔</span></div>
+    </div>
+    <div class="mcard ai-border row" style="gap:8px;padding:9px 12px">
+      ${ico('spark',15,'style="color:#7C5CFF"')}<span class="xs grow">2 个行动项可转为事项并排期</span><span class="btn ai" style="height:26px;font-size:11.5px;border-radius:99px">一键转换</span>
+    </div>
+  </div>`, { tab: 'today' });
+
+/* ==================== Android 屏幕（清透浅色 M3） ==================== */
+const andWork = andFrame(`
+  <div class="pad col" style="gap:10px;padding-top:10px">
+    <div class="row"><div class="grow"><div class="xs muted">星枢项目 · 迭代 14</div><div style="font-size:21px;font-weight:700">事项</div></div><span class="avatar">Ya</span></div>
+    <div class="row" style="gap:6px;overflow:hidden">
+      <span class="chip violet" style="height:28px;font-weight:600">✓ 进行中 3</span>
+      <span class="chip line" style="height:28px">待处理 5</span>
+      <span class="chip line" style="height:28px">评审 2</span>
+      <span class="chip line" style="height:28px">完成 9</span>
+    </div>
+    <div class="row xs muted"><span>排序：权重 ↓</span><span>·</span><span>筛选：我负责</span></div>
+    <div class="dcard" style="border-left:4px solid #F43F5E">
+      <div class="row xs"><span class="chip rose" style="height:20px">缺陷</span><span class="muted">XS-142</span><span class="prio p0" style="margin-left:auto">P0</span></div>
+      <div style="font-size:14px;font-weight:600;margin:6px 0">离线编辑后同步出现重复流水</div>
+      <div class="row xs muted" style="gap:10px"><span>权重 <b style="color:var(--text)">9.2</b></span><span>3 点</span>${energy(3,'green',10)}<span style="margin-left:auto;color:var(--rose-t);font-weight:600">今天到期</span></div>
+    </div>
+    <div class="dcard" style="border-left:4px solid #7C5CFF">
+      <div class="row xs"><span class="chip violet" style="height:20px">需求</span><span class="muted">XS-128</span><span class="prio p1" style="margin-left:auto">P1</span></div>
+      <div style="font-size:14px;font-weight:600;margin:6px 0">op-log + HLC 同步引擎</div>
+      <div style="margin:6px 0">${bar([[60,'#7C5CFF']])}</div>
+      <div class="row xs muted" style="gap:10px"><span>权重 <b style="color:var(--text)">7.8</b></span><span>8 点</span><span>子任务 3/5</span><span style="margin-left:auto">笔记 2</span></div>
+    </div>
+    <div class="dcard" style="border-left:4px solid #0EA5E9">
+      <div class="row xs"><span class="chip sky" style="height:20px">任务</span><span class="muted">XS-131</span><span class="prio p2" style="margin-left:auto">P2</span></div>
+      <div style="font-size:14px;font-weight:600;margin:6px 0">同步模块单元测试</div>
+      <div class="row xs muted" style="gap:10px"><span>权重 <b style="color:var(--text)">5.1</b></span><span>2 点</span><span style="color:var(--amber-t)">⛔ 被 XS-128 阻塞</span></div>
+    </div>
+  </div>`, { tab: 'work', fab: true });
+
+const andNotes = andFrame(`
+  <div class="pad col" style="gap:10px;padding-top:10px">
+    <div class="row muted">${ico('back',18)}<span class="xs">笔记 › 会议</span><span style="margin-left:auto">${ico('more',18)}</span></div>
+    <div style="font-size:21px;font-weight:700">需求评审 · 12/30</div>
+    <div class="row" style="gap:6px"><span class="chip violet">#会议</span><span class="chip violet">#星枢</span><span class="chip line">${ico('calendar',11)} 15:00</span></div>
+    <div style="font-size:13px;line-height:1.65" class="muted">结论：同步采用 <span class="wl">[[op-log 方案]]</span>，字段级合并，富文本走 CRDT，无法自动合并时进入冲突收件箱。</div>
+    <div class="b sm">行动项</div>
+    <div class="dcard col sm" style="gap:8px">
+      <div class="row"><span class="check" style="border-radius:4px"></span><span class="grow">修复重复流水</span><span class="chip rose">XS-142</span></div>
+      <div class="row"><span class="check" style="border-radius:4px"></span><span class="grow">补充 HLC 时钟漂移测试</span></div>
+      <div class="row"><span class="check" style="border-radius:4px"></span><span class="grow">评估 S3 成本 ≤ ¥50/月</span></div>
+    </div>
+    <div class="dcard">
+      <div class="xs muted">${ico('ledger',11)} 嵌入 · 实时记账查询</div>
+      <div class="row" style="margin-top:5px"><span>星枢项目本月花费</span><b class="tnum" style="margin-left:auto;font-size:16px">¥1,284.40</b></div>
+    </div>
+    <div class="xs muted">反向链接 · 3</div>
+    <div class="row" style="gap:6px"><span class="chip">日记 12/30</span><span class="chip">XS-128</span><span class="chip">op-log 方案</span></div>
+    <div style="position:absolute;left:14px;right:14px;bottom:84px;border-radius:99px;padding:6px;display:flex;gap:6px;font-size:11.5px" class="ai-border">
+      <span class="btn ai" style="height:30px;padding:0 11px">${ico('spark',12)} 行动项→事项</span>
+      <span class="btn" style="height:30px;padding:0 10px">总结</span>
+      <span class="btn" style="height:30px;padding:0 10px">排日历</span>
+    </div>
+  </div>`, { tab: 'notes' });
+
+const andWidgets = andFrame(`
+  <div class="pad col" style="gap:12px;padding-top:18px">
+    <div><div style="font-size:44px;font-weight:300;line-height:1;color:#1D1C26">15:28</div><div class="sm" style="color:rgba(29,28,38,.65);margin-top:4px">12月30日 星期三 · 晴 6°</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px">
+      <div style="border-radius:26px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);color:#1D1C26;padding:13px;aspect-ratio:1;display:flex;flex-direction:column;box-shadow:0 10px 26px -10px rgba(68,52,130,.18)">
+        <div class="xs muted" style="font-weight:600">${ico('bolt',11)} 今日元气</div>
+        <div style="flex:1;display:grid;place-items:center"><svg viewBox="0 0 36 36" width="84" height="84" style="transform:rotate(-90deg)"><circle cx="18" cy="18" r="14" fill="none" stroke="#EFEBF9" stroke-width="4.5"/><circle cx="18" cy="18" r="14" fill="none" stroke="url(#wg1)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="70.4 88"/><defs><linearGradient id="wg1"><stop stop-color="#7C5CFF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs></svg></div>
+        <div style="text-align:center;margin-top:-4px"><b class="tnum" style="font-size:18px">8</b><span class="muted"> / 10</span></div>
+      </div>
+      <div style="border-radius:26px;background:linear-gradient(135deg,#EAE3FF,#E0F4FF);color:#271E58;padding:13px;aspect-ratio:1;display:flex;flex-direction:column;box-shadow:0 10px 26px -10px rgba(68,52,130,.18)">
+        <div class="xs" style="opacity:.7;font-weight:600">今日支出</div>
+        <div class="tnum" style="font-size:26px;font-weight:700;margin-top:2px">¥164</div>
+        <div style="flex:1"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:16px">
+          <span style="border-radius:12px;background:rgba(255,255,255,.78);padding:5px 0">🍜</span>
+          <span style="border-radius:12px;background:rgba(255,255,255,.78);padding:5px 0">🚇</span>
+          <span style="border-radius:12px;background:#7C5CFF;color:#fff;padding:5px 0;font-weight:700">＋</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-radius:26px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);padding:14px;box-shadow:0 10px 26px -10px rgba(68,52,130,.18)" class="col">
+      <div class="row xs muted"><span>接下来</span><span style="margin-left:auto">3 项待办</span></div>
+      <div class="row" style="gap:10px;margin-top:10px"><span style="width:4px;height:34px;border-radius:4px;background:var(--amber)"></span><div><b class="sm">需求评审会</b><div class="xs muted">15:00–16:00 · 剩余 32 分钟</div></div></div>
+      <div class="row" style="gap:10px;margin-top:9px"><span style="width:4px;height:34px;border-radius:4px;background:var(--sky)"></span><div><b class="sm">健身 · 腿部</b><div class="xs muted">19:30 · 体力</div></div></div>
+    </div>
+    <div class="ai-border row" style="height:48px;border-radius:99px;padding:0 16px;gap:10px;--card-solid:#FFFFFF;box-shadow:0 10px 26px -10px rgba(124,92,255,.28)">
+      <div class="orb" style="width:22px;height:22px"></div><span class="sm muted grow">对 Codex 说点什么…</span>${ico('mic',17)}
+    </div>
+  </div>`, { bg: 'linear-gradient(155deg,#E6E0FF 0%,#EAF3FF 52%,#E3F8F5 100%)' });
+
+const andToday = andFrame(`
+  <div class="pad col" style="gap:10px;padding-top:10px">
+    <div class="row"><div class="grow"><div class="xs muted">12月30日 星期三</div><div style="font-size:21px;font-weight:700">下午好，Ya ✨</div></div><span class="chip green"><span class="dot" style="background:var(--green)"></span>局域网</span></div>
+    <div class="dcard">
+      <div class="row sm"><b>今日精力</b><span style="margin-left:auto"><b class="tnum" style="color:var(--amber-t)">8</b> / 10</span></div>
+      <div style="margin-top:7px">${bar([[50,C.g],[30,C.a]])}</div>
+      <div class="xs muted" style="margin-top:5px">15:00 需求评审会正在进行</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="dcard"><div class="xs muted">12月支出</div><div class="tnum" style="font-size:19px;font-weight:700;margin-top:2px">¥8,420</div><div style="margin-top:6px">${bar([[84,C.a]])}</div></div>
+      <div class="dcard"><div class="xs muted">待办</div><div class="tnum" style="font-size:19px;font-weight:700;margin-top:2px">4 项</div><div class="xs" style="color:var(--rose-t);margin-top:4px">1 项今天截止</div></div>
+    </div>
+    <div class="dcard col" style="gap:8px">
+      <div class="row sm"><b>今日安排</b><span class="xs muted" style="margin-left:auto">4 项</span></div>
+      ${[['10:00','XS-128 同步引擎',3,'green',C.g],['15:00','需求评审会',2,'amber',C.a],['19:30','健身 · 腿部',1,'sky',C.s]].map(([t,ti,e,tn,col])=>`
+        <div class="row" style="gap:8px"><span class="tnum xs muted" style="width:36px">${t}</span><span style="width:3px;height:24px;border-radius:3px;background:${col}"></span><span class="sm grow ellipsis">${ti}</span>${energy(e,tn,10)}</div>`).join('')}
+    </div>
+  </div>`, { tab: 'today', fab: true });
+
+const andLedger = andFrame(`
+  <div class="pad col" style="gap:10px;padding-top:10px">
+    <div class="row"><div class="grow"><div class="xs muted">2026年12月</div><div style="font-size:21px;font-weight:700">账本</div></div><span class="btn pri" style="height:30px">${ico('plus',13)} 记一笔</span></div>
+    <div class="dcard" style="background:linear-gradient(135deg,#7C5CFF,#38BDF8);color:#fff;border:0">
+      <div class="row xs" style="opacity:.8"><span>本月支出</span><span style="margin-left:auto">净资产 ¥186,240</span></div>
+      <div class="tnum" style="font-size:26px;font-weight:700;margin-top:2px">¥8,420<span style="font-size:14px;opacity:.65">.50</span></div>
+      <div style="margin-top:8px">${bar([[84,'linear-gradient(90deg,#6EE7B7,#FDE047)']])}</div>
+      <div class="row xs" style="opacity:.85;margin-top:6px"><span>餐饮 超 18%</span><span style="margin-left:auto">储蓄率 65.8%</span></div>
+    </div>
+    <div class="dcard col" style="gap:2px;padding:6px 14px">
+      ${[['🍜','午饭 · 和府捞面','微信','-38.00','rose'],['🎬','Netflix 订阅','Codex: 近60天未观看','-68.00','rose'],['↔','转入旅行基金','工资卡 → 旅行','2,000',''],['💼','12月工资','工资卡','+24,600','green']].map(([ic,t,s,a,c],i)=>`
+        <div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--border)':''}"><span style="width:30px;height:30px;border-radius:10px;background:var(--surface2);display:grid;place-items:center">${ic}</span><div class="grow"><div class="sm b">${t}</div><div class="xs muted">${s}</div></div><b class="tnum sm" style="color:${c?`var(--${c}-t)`:'var(--muted)'}">${a}</b></div>`).join('')}
+    </div>
+  </div>`, { tab: 'ledger' });
+
+const andSync = andFrame(`
+  <div class="pad col" style="gap:11px;padding-top:10px">
+    <div class="row muted">${ico('back',18)}<b style="color:var(--text);font-size:17px">同步与存储</b></div>
+    <div class="dcard ai-border col" style="gap:6px">
+      <div class="row">${ico('wifi',16)}<b>局域网服务器</b><span class="chip green" style="margin-left:auto">已连接 · 3ms</span></div>
+      <div class="xs muted">192.168.1.20:7420 · mDNS 自动发现</div>
+      <div class="xs muted">端到端加密已开启 · 上次同步 刚刚</div>
+    </div>
+    <div class="dcard col" style="gap:8px;align-items:center;text-align:center;padding:18px">
+      <div style="width:116px;height:116px;border-radius:16px;background:#F6F5FA;border:1px solid var(--border);display:grid;place-items:center;color:#1D1C26">${ico('qr',86)}</div>
+      <b class="sm">扫码配对桌面主机 / 服务器</b>
+      <div class="xs muted">二维码含服务器地址、证书指纹与一次性配对码；配对后手机可直接调用桌面 Codex</div>
+    </div>
+    <div class="dcard row">${ico('cloud',16)}<div class="grow"><b class="sm">云服务器</b><div class="xs muted">部署后在此添加 HTTPS 地址</div></div><span class="chip violet">添加</span></div>
+    <div class="dcard row">${ico('desktop',16)}<div class="grow"><b class="sm">本地 SQLCipher 加密</b><div class="xs muted">已占用 42 MB · 离线可用</div></div><span class="chip green">正常</span></div>
+  </div>`, { tab: 'today' });
+
+const SETS = {
+  'ios-1': ['stage-ios', 'iOS · 日历、精力评估与 Codex 语音快速记录', 'Liquid Glass 悬浮标签栏 + 独立极光球 · 浅色为主，语音态自动切夜空', [
+    ['日历 · 精力条', iosCalendar], ['新建安排 · 精力评估', iosNewEvent], ['Codex · 语音快速记录', iosCodex]
+  ]],
+  'ios-2': ['stage-ios', 'iOS · 今日中枢、账本与笔记', '原生大标题导航 · 跨模块联动（账本/事项/待办/笔记）', [
+    ['今日中枢', iosToday], ['账本与预算', iosLedger], ['笔记 · 双向链接', iosNotes]
+  ]],
+  'and-1': ['stage-android', 'Android · 事项看板、笔记与桌面小组件', 'Material 3 Expressive · 清透云雾浅色 + 极光胶囊 FAB「问 Codex」', [
+    ['事项看板（含权重）', andWork], ['笔记 · AI 操作栏', andNotes], ['桌面小组件', andWidgets]
+  ]],
+  'and-2': ['stage-android', 'Android · 今日中枢、账本与局域网扫码配对', '本地优先 + mDNS 局域网同步 + 扫码连接桌面主机 Codex', [
+    ['今日中枢', andToday], ['账本流水', andLedger], ['局域网同步与配对', andSync]
+  ]],
+};
+
+const [cls, title, sub, items] = SETS[set] || SETS['ios-1'];
+document.body.className = cls;
+document.getElementById('head').innerHTML = `<div class="row" style="gap:10px">${logo(28)}<div><div style="font-size:18px;font-weight:700">${title}</div><div style="font-size:12px;opacity:.6">${sub}</div></div></div><div style="font-size:12px;opacity:.55">星枢 XingShu · 原创设计</div>`;
+document.getElementById('phones').innerHTML = items.map(([lbl, html]) => `<div class="pwrap">${html}<div class="plabel">${lbl}</div></div>`).join('');
+</script>
+</body>
+</html>

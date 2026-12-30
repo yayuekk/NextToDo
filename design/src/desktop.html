@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>星枢 · 桌面端</title>
+<link rel="stylesheet" href="tokens.css" />
+<script src="icons.js"></script>
+<style>
+html,body{width:1440px;height:900px;overflow:hidden}
+body{font-size:13px;line-height:1.45;background:#000}
+.p-win{--font:'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;--r:16px;--r-s:10px}
+.p-mac{--font:-apple-system,'SF Pro Text','PingFang SC','Microsoft YaHei UI','Microsoft YaHei',sans-serif;--r:18px;--r-s:11px}
+.app{width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.p-win.theme-dark .app{background:radial-gradient(1050px 600px at 0% -12%,rgba(255,123,107,.16),transparent 58%),radial-gradient(950px 600px at 100% 0%,rgba(168,123,255,.16),transparent 58%),radial-gradient(700px 500px at 55% 110%,rgba(79,209,197,.08),transparent 60%),#18151D}
+.p-win.theme-light .app{background:radial-gradient(1050px 580px at 0% -10%,rgba(124,92,255,.11),transparent 58%),radial-gradient(900px 560px at 100% 0%,rgba(34,211,238,.09),transparent 58%),#F6F5FA}
+.p-mac.theme-dark .app{background:#151621}
+.p-mac.theme-light .app{background:#FFFFFF}
+/* title bar (Windows) */
+.titlebar{height:46px;display:flex;align-items:center;gap:10px;padding-left:16px;border-bottom:1px solid var(--border);flex:none}
+.p-mac .titlebar{display:none}
+.titlebar .search{width:500px;height:32px;border-radius:99px;background:rgba(255,255,255,.82);border:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--faint);font-size:12.5px}
+.wc{display:flex;color:var(--muted)}.wc span{width:46px;height:46px;display:grid;place-items:center;font-size:12px}
+.body{flex:1;display:flex;min-height:0}
+/* sidebar */
+.sidebar{width:232px;flex:none;padding:12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--border)}
+.p-win.theme-dark .sidebar{background:rgba(18,14,24,.32)}
+.p-win.theme-light .sidebar{background:rgba(241,238,248,.78)}
+.p-mac.theme-light .sidebar{background:#F1EEF8}
+.p-mac.theme-dark .sidebar{background:#1E1F2B}
+.traffic{display:none;gap:8px;padding:8px 6px 14px}.p-mac .traffic{display:flex}
+.traffic i{width:12px;height:12px;border-radius:50%;display:block}
+.mac-search{display:none;height:30px;border-radius:99px;background:rgba(255,255,255,.78);align-items:center;gap:6px;padding:0 10px;color:var(--faint);font-size:12px;margin-bottom:10px;border:1px solid var(--border)}.p-mac .mac-search{display:flex}
+.brandrow{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.p-mac .brandrow{display:none}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:12px;color:var(--muted);position:relative;font-size:13px}
+.nav.on{background:var(--select);color:#5B3FE0;font-weight:600}
+.p-win.theme-light .nav.on{background:#FFFFFF;color:#5B3FE0;box-shadow:0 3px 10px -4px rgba(92,70,180,.16)}
+.p-win .nav.on::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3.5px;border-radius:4px;background:var(--grad-ai)}
+.p-mac.theme-light .nav.on{background:#FFFFFF;color:#5B3FE0;box-shadow:0 3px 10px -4px rgba(92,70,180,.15)}
+.nav .n{margin-left:auto;font-size:11px;color:var(--faint)}
+.nav.sub{height:30px;padding-left:36px;font-size:12.5px}
+.sec{font-size:11px;color:var(--faint);padding:14px 10px 5px;font-weight:600;letter-spacing:.02em}
+.syncpill{display:flex;align-items:center;gap:8px;padding:10px;border-radius:var(--r);background:var(--card);border:1px solid var(--border);font-size:11.5px}
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.toolbar{height:56px;display:flex;align-items:center;gap:10px;padding:0 24px;border-bottom:1px solid var(--border);flex:none}
+.toolbar h1{font-size:17px;font-weight:650}
+.seg{display:flex;background:var(--chip);border-radius:99px;padding:3px;font-size:12px}
+.seg span{padding:4px 12px;border-radius:99px;color:var(--muted)}
+.seg span.on{background:var(--card-solid);color:var(--text);box-shadow:0 2px 6px rgba(90,60,40,.12);font-weight:600}
+.content{flex:1;padding:20px 24px;overflow:hidden;min-height:0}
+/* agent panel */
+.agent{width:376px;flex:none;border-left:1px solid var(--border);display:flex;flex-direction:column}
+.theme-dark .agent{background:rgba(20,22,34,.55)} .theme-light .agent{background:rgba(250,249,254,.92)}
+.agent-h{height:58px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--border);flex:none}
+.msg-u{margin-left:38px;padding:10px 14px;border-radius:18px 18px 6px 18px;background:var(--peach-s);font-size:12.5px;line-height:1.55}
+.trace{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.trace code{font-family:'Cascadia Code',Consolas,monospace;font-size:11px;color:var(--text)}
+.cs{border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
+.cs-item{background:var(--surface2);border-radius:12px;padding:9px 11px;font-size:12.5px}
+.old{text-decoration:line-through;color:var(--rose-t)} .new{color:var(--green-t);font-weight:600}
+.composer{padding:12px 14px;border-top:1px solid var(--border)}
+.composer .box{border:1px solid var(--border-strong);border-radius:18px;padding:10px 14px;background:var(--card-solid)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-weight:500;color:var(--faint);font-size:11.5px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--border)}
+.tbl tr.sel td{background:var(--select)}
+.r{text-align:right!important}
+.daygrp td{background:var(--hover);font-size:11.5px;color:var(--muted);padding:5px 10px}
+/* calendar */
+.wk{display:grid;grid-template-columns:52px repeat(7,1fr)}
+.ev{position:absolute;left:4px;right:4px;border-radius:7px;padding:5px 8px;font-size:11.5px;overflow:hidden;border-left:3px solid}
+.ev b{display:block;font-weight:600;font-size:12px}
+/* board */
+.colh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:10px}
+.tcard{background:var(--card-solid);border:1px solid var(--border);border-radius:15px;padding:12px 13px;margin-bottom:11px;box-shadow:var(--shadow)}
+.theme-dark .tcard{background:#241F2C}
+.tcard .t{font-weight:600;font-size:12.8px;margin:6px 0 8px;line-height:1.35}
+.type{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;color:#fff}
+.field{display:grid;grid-template-columns:84px 1fr;align-items:center;font-size:12.5px;padding:6px 0}
+.field>span:first-child{color:var(--faint)}
+/* editor */
+.editor p{margin:8px 0;line-height:1.75;font-size:14px}
+.editor h2{font-size:16px;margin:18px 0 6px}
+.wl{color:var(--violet-t);border-bottom:1px dashed currentColor}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const plat = Q.get('p') || 'win';
+const scr = Q.get('s') || 'today';
+const theme = Q.get('t') || 'light';
+document.body.className = `p-${plat} theme-${theme}`;
+const dark = theme === 'dark';
+const C = { g:'var(--green)', a:'var(--amber)', r:'var(--rose)', s:'var(--sky)', v:'var(--brand)' };
+const mod = { win: 'Ctrl', mac: '⌘' }[plat];
+
+/* ---------- shell ---------- */
+const NAV = [
+  ['today','today','今天'], ['ledger','ledger','账本','',[['ledger','流水'],['plan','规划']]], ['work','work','事项','12'],
+  ['todo','todo','待办','6'], ['calendar','calendar','日历'], ['notes','notes','笔记'], ['codex','spark','Codex 助手'],
+];
+function sidebar() {
+  const active = scr === 'plan' ? 'ledger' : scr;
+  let h = `<div class="traffic"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+  <div class="mac-search">${ico('search',13)} 搜索<span style="margin-left:auto" class="kbd">⌘K</span></div>
+  <div class="brandrow">${logo(26)}<div><div class="b" style="font-size:14px">星枢</div><div class="xs faint">个人空间</div></div></div>`;
+  for (const [id, ic, label, n, subs] of NAV) {
+    h += `<div class="nav ${active===id && !subs ? 'on':''}">${ico(ic,17)}${label}${n?`<span class="n">${n}</span>`:''}</div>`;
+    if (subs && active === id) for (const [sid, sl] of subs) h += `<div class="nav sub ${scr===sid?'on':''}">${sl}</div>`;
+  }
+  h += `<div class="sec">我的模块</div>
+  <div class="nav">${ico('book',17)}读书<span class="n">beta</span></div>
+  <div class="nav">${ico('modules',17)}添加模块…</div>
+  <div style="flex:1"></div>
+  <div class="nav ${scr==='sync'?'on':''}">${ico('settings',17)}设置</div>
+  <div class="syncpill"><span class="dot" style="background:var(--green)"></span><div class="grow"><div class="b">已同步 · 局域网</div><div class="faint">星枢服务器 192.168.1.20</div></div></div>`;
+  return `<aside class="sidebar">${h}</aside>`;
+}
+function titlebar() {
+  return `<div class="titlebar">${logo(18)}<span class="sm muted">星枢</span><div style="flex:1;display:flex;justify-content:center"><div class="search">${ico('search',14)}<span class="grow">搜索一切，或直接让 Codex 帮你做…</span><span class="kbd">Ctrl K</span></div></div><div class="wc"><span>—</span><span>▢</span><span>✕</span></div></div>`;
+}
+function toolbar(title, extra = '') { return `<div class="toolbar"><h1>${title}</h1>${extra}</div>`; }
+function shell(main, agent = '') {
+  document.getElementById('app').innerHTML = titlebar() + `<div class="body">${sidebar()}<main class="main">${main}</main>${agent}</div>`;
+}
+
+/* ---------- agent panel ---------- */
+function agentPanel(body) {
+  return `<aside class="agent"><div class="agent-h"><div class="orb" style="width:26px;height:26px"></div><div class="grow"><div class="b">Codex 助手</div><div class="xs faint">本机 codex app-server · 已接入星枢 MCP</div></div><span class="chip line">提议模式</span></div>
+  <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden">${body}</div>
+  <div class="composer"><div class="row" style="gap:6px;margin-bottom:8px"><span class="chip line">@今天</span><span class="chip line">@账本</span><span class="chip line">/规划下周</span><span class="chip line">/月度复盘</span></div>
+  <div class="box row"><span class="faint grow">让 Codex 调整任何东西…</span><span class="muted">${ico('mic',16)}</span><span class="btn ai" style="width:28px;height:28px;padding:0;border-radius:8px">${ico('send',15)}</span></div></div></aside>`;
+}
+const agentToday = agentPanel(`
+  <div class="msg-u">把明天下午的设计评审挪到我精力好的时段，再帮我做 1 月日本旅行预算 ¥6000，从旅行基金出。</div>
+  <div class="trace">
+    <div class="row">${ico('todo',13,'style="color:var(--green-t)"')}<code>calendar.energy_report</code> 明天上午精力预测：高</div>
+    <div class="row">${ico('todo',13,'style="color:var(--green-t)"')}<code>calendar.find_slots</code> 找到 3 个空闲时段</div>
+    <div class="row">${ico('todo',13,'style="color:var(--green-t)"')}<code>ledger.forecast</code> 旅行基金余额 ¥7,350</div>
+  </div>
+  <div style="font-size:12.8px;line-height:1.65">明天 10:00–11:00 是你精力最高、且日程空闲的时段。旅行基金足够，我拆成了 4 个分类预算：</div>
+  <div class="cs ai-border">
+    <div class="row"><span class="ai-text">变更预览 · 2 项</span><span class="xs faint" style="margin-left:auto">可随时撤销</span></div>
+    <div class="cs-item"><div class="xs faint row">${ico('calendar',12)} 日历 · 修改</div><div style="margin-top:3px">设计评审 <span class="old">周四 14:00</span> → <span class="new">周四 10:00</span></div><div class="xs faint" style="margin-top:3px">精力匹配 ${energy(2,'amber',10)} 勉强 → ${energy(2,'green',10)} 匹配</div></div>
+    <div class="cs-item"><div class="xs faint row">${ico('ledger',12)} 账本 · 新建预算</div><div style="margin-top:3px">日本旅行 · 2027年1月 · <b class="tnum">¥6,000</b></div><div class="row" style="gap:4px;margin-top:5px;flex-wrap:wrap"><span class="chip">机酒 3,200</span><span class="chip">餐饮 1,300</span><span class="chip">交通 800</span><span class="chip">购物 700</span></div></div>
+    <div class="row" style="gap:6px"><span class="btn ai grow">全部应用</span><span class="btn">逐条审阅</span><span class="btn ghost">拒绝</span></div>
+  </div>`);
+
+/* ---------- screens ---------- */
+const S = {};
+
+S.today = () => {
+  const tl = [
+    ['09:30','晨间规划','15 分钟',1,'green',true],
+    ['10:00','XS-128 同步引擎设计','10:00–12:00 · 关联笔记《op-log 方案》',3,'green'],
+    ['15:00','需求评审会','进行中 · 剩余 32 分钟 · 4 人',2,'amber',false,true],
+    ['19:30','健身 · 腿部','预计花费 ¥0 · 连续 12 天',1,'sky'],
+  ];
+  const tc = { green:C.g, amber:C.a, sky:C.s };
+  const timeline = tl.map(([t,ti,sub,e,tone,done,now]) => `
+    <div class="row" style="align-items:stretch;gap:12px;${done?'opacity:.45':''}"><span class="tnum faint" style="width:40px;padding-top:8px;font-size:12px">${t}</span>
+    <div class="grow" style="border-radius:9px;padding:9px 12px;border-left:3px solid ${tc[tone]};background:${done?'var(--hover)':`var(--${tone}-s)`};${now?'box-shadow:0 0 0 1px var(--amber) inset':''}">
+    <div class="row"><b style="${done?'text-decoration:line-through':''}">${ti}</b><span style="margin-left:auto">${energy(e,tone)}</span></div><div class="xs muted" style="margin-top:2px">${sub}</div></div></div>`).join('');
+  // energy curve
+  const pts = [[0,52],[1,34],[2,22],[3,18],[4,26],[5,44],[6,58],[7,62],[8,54],[9,46],[10,40],[11,44],[12,56],[13,68],[14,76]];
+  const X = i => 20 + i * 34, Y = v => v;
+  const path = pts.map(([i,v],k) => `${k?'L':'M'}${X(i)},${Y(v)}`).join(' ');
+  const curve = `<svg viewBox="0 0 520 112" width="100%" height="112">
+    <defs><linearGradient id="ec" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".28"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient>
+    <linearGradient id="ecl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#5B86FF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+    <rect x="${X(2)}" y="80" width="${34*2}" height="10" rx="5" fill="${C.g}" opacity=".85"/>
+    <rect x="${X(7)}" y="80" width="34" height="10" rx="5" fill="${C.a}" opacity=".9"/>
+    <rect x="${X(11.5)}" y="80" width="34" height="10" rx="5" fill="${C.s}" opacity=".9"/>
+    <path d="${path} L${X(14)},76 L${X(14)},78 L${X(0)},78 Z" fill="url(#ec)"/>
+    <path d="${path}" fill="none" stroke="url(#ecl)" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="${X(7.4)}" x2="${X(7.4)}" y1="6" y2="92" stroke="var(--rose)" stroke-dasharray="3 3"/>
+    <circle cx="${X(7.4)}" cy="62" r="4.5" fill="var(--rose)"/>
+    <g font-size="11" fill="currentColor" opacity=".48"><text x="${X(0)-6}" y="108">8:00</text><text x="${X(4)-8}" y="108">12:00</text><text x="${X(8)-8}" y="108">16:00</text><text x="${X(12)-8}" y="108">20:00</text></g>
+    <text x="${X(2)}" y="14" font-size="11" fill="#6344E8">✨ 元气高峰</text></svg>`;
+  shell(`<div class="content" style="display:flex;flex-direction:column;gap:16px">
+    <div class="row" style="align-items:flex-end"><div class="grow"><div class="sm muted">12月30日 星期三 · 农历冬月廿一 · 晴 6°</div><div style="font-size:26px;font-weight:700;margin-top:2px">下午好，Ya ✨ <span class="chip peach" style="vertical-align:middle;font-weight:500">今天状态很不错</span></div></div>
+      <span class="btn">${ico('plus',14)} 快速记录</span><span class="btn ai">${ico('spark',14)} 规划剩余时间</span></div>
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px">
+      <div class="card warm" style="padding:14px 16px 8px"><div class="row"><b>今日精力曲线</b><span class="chip amber" style="height:20px">刚刚好</span><span style="margin-left:auto" class="sm">已安排 <b style="color:var(--amber-t)">8</b><span class="faint"> / 10</span></span></div><div style="color:var(--text)">${curve}</div></div>
+      <div class="card mint"><div class="row"><b>12月 小账本</b><span class="xs faint" style="margin-left:auto">本月还剩 1 天</span></div>
+        <div class="row" style="gap:28px;margin-top:8px;align-items:flex-end"><div><div class="xs muted">本月支出</div><div class="tnum" style="font-size:26px;font-weight:700">¥8,420<span class="faint" style="font-size:14px">.50</span></div></div><div><div class="xs muted">预算</div><div class="tnum">¥10,000</div></div><div><div class="xs muted">净资产</div><div class="tnum" style="color:var(--green-t)">¥186,240 ↑</div></div></div>
+        <div style="margin-top:12px">${bar([[84,'linear-gradient(90deg,#27C296,#FFAE42,#FF7B6B)']])}</div>
+        <div class="row" style="gap:6px;margin-top:12px"><span class="chip rose">🍜 餐饮超 18%</span><span class="chip">🚇 交通 ¥412</span><span class="chip">🎬 订阅 ¥168</span><span class="chip peach">${ico('spark',11)} 1 条贴心建议</span></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px;flex:1;min-height:0">
+      <div class="card col" style="gap:9px"><div class="row"><b>今日安排</b><span class="xs faint" style="margin-left:auto">4 项 · 已完成 1</span></div>${timeline}</div>
+      <div class="col" style="gap:16px">
+        <div class="card"><div class="row"><b>迭代 14</b><span class="xs faint">星枢 App · 剩 6 天</span><span style="margin-left:auto" class="xs muted">19 项</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:10px" class="xs muted">
+          <div><div class="tnum" style="font-size:20px;color:var(--text)">5</div>待处理</div><div><div class="tnum" style="font-size:20px;color:var(--sky-t)">3</div>进行中</div><div><div class="tnum" style="font-size:20px;color:var(--violet-t)">2</div>评审</div><div><div class="tnum" style="font-size:20px;color:var(--green-t)">9</div>完成</div></div>
+          <svg viewBox="0 0 300 46" width="100%" height="46" style="margin-top:6px"><line x1="0" y1="4" x2="300" y2="42" stroke="currentColor" opacity=".18" stroke-dasharray="4 4"/><polyline points="0,4 50,8 100,10 150,20 200,24 230,27" fill="none" stroke="#9B85FF" stroke-width="2"/></svg></div>
+        <div class="card col" style="gap:8px;flex:1"><div class="row"><b>待办</b><span class="xs faint" style="margin-left:auto">今天 4</span></div>
+          <div class="row"><span class="check"></span>续费域名 xingshu.app<span class="chip rose" style="margin-left:auto">今天</span></div>
+          <div class="row"><span class="check"></span>给妈妈打电话<span style="margin-left:auto">${energy(1,'green')}</span></div>
+          <div class="row faint"><span class="check done">${ico('task',10)}</span><s>交房租 ¥3,800</s><span class="ai-mark" style="margin-left:auto">${ico('spark',11)} 已自动记账</span></div>
+          <div class="row"><span class="check"></span>整理 12 月发票<span class="xs faint" style="margin-left:auto">5 分钟</span></div></div>
+      </div>
+    </div></div>`, agentToday);
+};
+
+S.ledger = () => {
+  const rows = [
+    ['12月30日 · 周三 · 支出 ¥164.00'],
+    ['🍜','午饭 · 和府捞面','餐饮 › 午餐','微信',['工作日','amber'],'-38.00','rose'],
+    ['🚇','地铁','交通 › 公共交通','支付宝',null,'-6.00','rose'],
+    ['☕','咖啡 · Manner','餐饮 › 饮品','微信',null,'-20.00','rose'],
+    ['🛒','超市 · 盒马','生活 › 日用','招行信用卡',['家庭','sky'],'-100.00','rose'],
+    ['12月29日 · 周二 · 支出 ¥154.40'],
+    ['🎬','Netflix 订阅','娱乐 › 订阅','招行信用卡',['订阅','violet'],'-68.00','rose','近 60 天未观看'],
+    ['🧾','打车 · 待报销','交通 › 打车','支付宝',['项目:星枢','amber'],'-86.40','rose'],
+    ['12月28日 · 周一'],
+    ['↔','转入旅行基金','转账','工资卡 → 旅行基金',['目标','sky'],'2,000.00',''],
+    ['🍲','跨部门聚餐 · AA 4 人','餐饮 › 聚餐','微信',['AA','green'],'-128.00','rose'],
+    ['12月25日 · 周五'],
+    ['💼','12月工资','收入 › 工资','工资卡',null,'+24,600.00','green'],
+  ];
+  const body = rows.map(r => r.length === 1 ? `<tr class="daygrp"><td colspan="5">${r[0]}</td></tr>` :
+    `<tr class="${r[1].startsWith('Netflix')?'sel':''}"><td><div class="row"><span style="width:28px;height:28px;border-radius:8px;background:var(--surface2);display:grid;place-items:center">${r[0]}</span><div><div>${r[1]}</div>${r[7]?`<div class="ai-mark">${ico('spark',10)} Codex：${r[7]}</div>`:''}</div></div></td><td class="muted">${r[2]}</td><td class="muted">${r[3]}</td><td>${r[4]?`<span class="chip ${r[4][1]}">${r[4][0]}</span>`:''}</td><td class="r tnum b" style="color:${r[6]?`var(--${r[6]}-t)`:'var(--muted)'}">${r[5]}</td></tr>`).join('');
+  const env = [['🍜 餐饮',2360,2000,'r'],['🏠 居住',3800,3800,'g'],['🚇 交通',412,600,'g'],['🎮 娱乐',520,800,'a'],['🛍 购物',1120,1500,'g']];
+  const donut = (() => { const segs=[[28,'#7C5CFF'],[45,'#22D3EE'],[13,'#F59E0B'],[8,'#10B981'],[6,'#F43F5E']]; let o=0; return `<svg viewBox="0 0 42 42" width="120" height="120" style="transform:rotate(-90deg)">${segs.map(([p,c])=>{const s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${p-1} ${101-p}" stroke-dashoffset="${-o}"/>`;o+=p;return s;}).join('')}</svg>`; })();
+  shell(toolbar('12月 流水', `<div class="seg"><span class="on">月</span><span>季</span><span>年</span><span>自定义</span></div><span class="btn ghost">${ico('chevL',14)}</span><span class="btn ghost">${ico('chevR',14)}</span><div style="flex:1"></div><span class="btn">${ico('filter',14)} 筛选</span><span class="btn">${ico('receipt',14)} 导入账单</span><span class="btn pri">${ico('plus',14)} 记一笔</span>`) +
+  `<div class="content" style="display:grid;grid-template-columns:1fr 300px;gap:18px">
+    <div class="col" style="gap:16px;min-width:0">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        ${[['收入','¥24,600.00','green','较上月 +0%'],['支出','¥8,420.50','rose','较上月 -6.2%'],['结余','¥16,179.50','','储蓄率 65.8%'],['净资产','¥186,240','','本月 +¥15,920']].map(([k,v,t,s])=>`<div class="card" style="padding:13px 14px"><div class="xs muted">${k}</div><div class="tnum" style="font-size:20px;font-weight:650;margin-top:2px;${t?`color:var(--${t}-t)`:''}">${v}</div><div class="xs faint">${s}</div></div>`).join('')}
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;flex:1">
+        <div class="row" style="padding:10px 12px;gap:6px;border-bottom:1px solid var(--border)"><span class="chip violet">全部</span><span class="chip">支出</span><span class="chip">收入</span><span class="chip">转账</span><span class="chip">待报销 2</span><span class="chip">未分类 0</span><div style="flex:1"></div><span class="xs faint">${ico('search',12)} 试试：“上周打车花了多少”</span></div>
+        <table class="tbl"><thead><tr><th>描述</th><th>分类</th><th>账户</th><th>标签</th><th class="r">金额</th></tr></thead><tbody>${body}</tbody></table>
+      </div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="card"><b>支出构成</b><div class="row" style="gap:14px;margin-top:8px">${donut}<div class="col xs" style="gap:5px">${[['居住 45%','#22D3EE'],['餐饮 28%','#7C5CFF'],['购物 13%','#F59E0B'],['交通 8%','#10B981'],['其他 6%','#F43F5E']].map(([l,c])=>`<div class="row" style="gap:6px"><span class="dot" style="background:${c}"></span>${l}</div>`).join('')}</div></div></div>
+      <div class="card col" style="gap:11px"><div class="row"><b>预算信封</b><span class="xs faint" style="margin-left:auto">12月</span></div>
+        ${env.map(([n,u,t,c])=>`<div><div class="row sm"><span>${n}</span><span class="tnum" style="margin-left:auto;${u>t?'color:var(--rose-t)':''}">${u.toLocaleString()} / ${t.toLocaleString()}</span></div><div style="margin-top:5px">${bar([[Math.min(100,u/t*100),C[c]]])}</div></div>`).join('')}</div>
+      <div class="card ai-border col" style="gap:8px"><div class="row">${ico('spark',14,'style="color:#9B85FF"')}<span class="ai-text">Codex 建议</span></div>
+        <div class="sm" style="line-height:1.65">餐饮超支 18%，主要来自工作日外卖（+¥410）。要把 1 月餐饮预算调整为 ¥2,200，并从娱乐信封匀出 ¥200 吗？</div>
+        <div class="row" style="gap:6px"><span class="btn ai">预览变更</span><span class="btn ghost">忽略</span></div></div>
+    </div></div>`);
+};
+
+S.plan = () => {
+  const goals = [['🚗','买车基金',42000,100000,'每月存 ¥4,830 · 2027年12月达成','#7C5CFF'],['🛟','应急金（6 个月）',38000,48000,'还差 ¥10,000 · 预计 3 月达成','#10B981'],['✈️','日本旅行',7350,6000,'已超额 · 可释放 ¥1,350','#22D3EE']];
+  const plan = [['🏠 居住',3800,3800,3800,''],['🍜 餐饮',2000,2180,2200,'外卖占比高，建议 +10%'],['🚇 交通',600,520,550,'通勤稳定'],['🎮 娱乐',800,690,600,'取消 1 个闲置订阅'],['🛍 购物',1500,1340,1400,''],['📚 学习',300,420,500,'读书模块记录增长'],['🎁 人情',500,610,600,'春节月份自动上浮']];
+  const nw = [120,124,126,131,137,141,148,152,160,168,170,186];
+  const fc = [186,181,191,198,205,212,220];
+  const W = 560, H = 150;
+  const xp = i => 20 + i * (W - 40) / 17, yp = v => H - 18 - (v - 110) * 1.05;
+  const histP = nw.map((v,i)=>`${i?'L':'M'}${xp(i)},${yp(v)}`).join(' ');
+  const fcP = fc.map((v,i)=>`${i?'L':'M'}${xp(i+11)},${yp(v)}`).join(' ');
+  const fcLo = fc.map((v,i)=>`L${xp(i+11)},${yp(v-4-i*2.2)}`).join(' '), fcHi = fc.slice().reverse().map((v,j)=>{const i=6-j;return `L${xp(i+11)},${yp(v+3+i*2.2)}`}).join(' ');
+  shell(toolbar('账本 · 规划', `<div class="seg"><span class="on">2027 年度</span><span>季度</span><span>月度</span></div><div style="flex:1"></div><span class="btn">${ico('history',14)} 与 2026 对比</span><span class="btn ai">${ico('spark',14)} 让 Codex 生成年度预算</span>`) +
+  `<div class="content col" style="gap:16px">
+    <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:16px">
+      <div class="card"><div class="row"><b>净资产 & 现金流预测</b><span class="xs faint" style="margin-left:auto"><span style="display:inline-block;width:14px;height:2px;background:#9B85FF;vertical-align:middle"></span> 历史　<span style="display:inline-block;width:14px;border-top:2px dashed #22D3EE;vertical-align:middle"></span> 预测（含日历中的安排）</span></div>
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="margin-top:8px;color:var(--text)">
+          <defs><linearGradient id="nwg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".28"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/></linearGradient></defs>
+          ${[0,1,2,3].map(k=>`<line x1="20" x2="${W-20}" y1="${20+k*36}" y2="${20+k*36}" stroke="currentColor" opacity=".07"/>`).join('')}
+          <path d="${histP} L${xp(11)},${H-18} L${xp(0)},${H-18} Z" fill="url(#nwg)"/>
+          <path d="M${xp(11)},${yp(fc[0])} ${fcLo} ${fcHi} Z" fill="#22D3EE" opacity=".12"/>
+          <path d="${histP}" fill="none" stroke="#9B85FF" stroke-width="2.4"/>
+          <path d="${fcP}" fill="none" stroke="#22D3EE" stroke-width="2.4" stroke-dasharray="6 5"/>
+          <circle cx="${xp(12)}" cy="${yp(fc[1])}" r="4.5" fill="var(--card-solid)" stroke="#22D3EE" stroke-width="2"/>
+          <text x="${xp(12)+8}" y="${yp(fc[1])+18}" font-size="11" fill="#22D3EE">1月 日本旅行 −¥6,000</text>
+          <circle cx="${xp(11)}" cy="${yp(186)}" r="4" fill="#9B85FF"/><text x="${xp(11)-48}" y="${yp(186)-10}" font-size="11.5" fill="currentColor" font-weight="600">¥186,240</text>
+          <g font-size="11" fill="currentColor" opacity=".45"><text x="${xp(0)-8}" y="${H-2}">2026.1</text><text x="${xp(5)-8}" y="${H-2}">6月</text><text x="${xp(11)-10}" y="${H-2}">12月</text><text x="${xp(17)-30}" y="${H-2}">2027.6</text></g>
+        </svg></div>
+      <div class="card col" style="gap:10px"><div class="row"><b>情景模拟 What-if</b><span class="chip violet" style="margin-left:auto">${ico('spark',11)} 可让 Codex 生成情景</span></div>
+        ${[['每月额外储蓄','¥2,000',62],['投资年化收益','4.0%',40],['1 月旅行预算','¥6,000',55]].map(([k,v,p])=>`<div><div class="row sm"><span class="muted">${k}</span><b class="tnum" style="margin-left:auto">${v}</b></div><div style="position:relative;height:16px;margin-top:4px"><div style="position:absolute;top:6px;left:0;right:0;height:4px;border-radius:4px;background:var(--chip)"></div><div style="position:absolute;top:6px;left:0;width:${p}%;height:4px;border-radius:4px;background:var(--grad-ai)"></div><div style="position:absolute;top:1px;left:calc(${p}% - 7px);width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div></div></div>`).join('')}
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs muted">买车目标</div><div class="b" style="color:var(--green-t)">提前 5 个月</div><div class="xs faint">2027年7月达成</div></div><div><div class="xs muted">2027 年末净资产</div><div class="b tnum">¥268,400</div><div class="xs faint">+44%</div></div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      ${goals.map(([e,n,c,t,s,col])=>{const p=Math.min(100,c/t*100);return `<div class="card row" style="gap:14px"><svg viewBox="0 0 36 36" width="58" height="58" style="transform:rotate(-90deg);flex:none"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--chip)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${p*0.942} 100"/></svg><div class="grow"><div class="row"><span>${e}</span><b>${n}</b><span class="xs faint" style="margin-left:auto">${Math.round(c/t*100)}%</span></div><div class="tnum b" style="margin-top:2px">¥${c.toLocaleString()} <span class="faint" style="font-weight:400">/ ${t.toLocaleString()}</span></div><div class="xs muted">${s}</div></div></div>`}).join('')}
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;flex:1">
+      <div class="row" style="padding:12px 14px;border-bottom:1px solid var(--border)"><b>2027 年度预算规划</b><span class="xs faint">每月 · 零基预算</span><span class="chip amber" style="margin-left:12px">待分配 ¥120 / 月</span><div style="flex:1"></div><span class="ai-mark">${ico('spark',12)} Codex 已生成建议列，未应用</span><span class="btn ai" style="margin-left:8px">应用全部建议</span></div>
+      <table class="tbl"><thead><tr><th>分类</th><th class="r">2026 预算</th><th class="r">2026 实际月均</th><th class="r">2027 建议</th><th>变化</th><th>原因</th></tr></thead><tbody>
+      ${plan.map(([n,b,a,s,why])=>{const d=s-b;return `<tr><td>${n}</td><td class="r tnum muted">${b.toLocaleString()}</td><td class="r tnum" style="${a>b?'color:var(--rose-t)':''}">${a.toLocaleString()}</td><td class="r tnum b" style="color:var(--violet-t)">${s.toLocaleString()}</td><td>${d===0?'<span class="faint">—</span>':`<span class="chip ${d>0?'amber':'green'}">${d>0?'+':''}${d}</span>`}</td><td class="muted">${why}</td></tr>`}).join('')}
+      </tbody></table></div>
+  </div>`);
+};
+
+S.work = () => {
+  const T = { bug:['bug','#E5484D'], story:['story','#7C5CFF'], task:['task','#0EA5E9'] };
+  const card = (ty,key,p,title,w,pts,extra='',sel=false) => `<div class="tcard" style="${sel?'box-shadow:0 0 0 2px #7C5CFF':''}"><div class="row"><span class="type" style="background:${T[ty][1]}">${ico(T[ty][0],12)}</span><span class="xs muted">${key}</span><span class="prio p${p}" style="margin-left:auto">P${p}</span></div><div class="t">${title}</div>${extra}<div class="row xs muted" style="gap:10px"><span>权重 <b style="color:var(--text)">${w}</b></span><span>${pts} 点</span><span style="margin-left:auto" class="avatar" title="Ya"><span style="font-size:9px">Ya</span></span></div></div>`;
+  const cols = [
+    ['待处理','var(--faint)',5,[card('story','XS-150',2,'笔记块编辑器支持表格',4.6,5),card('task','XS-151',3,'图标集补充 20 个模块图标',2.1,2),card('story','XS-153',2,'Android 桌面小组件',3.8,5)]],
+    ['进行中','var(--sky)',3,[card('bug','XS-142',0,'离线编辑后同步出现重复流水',9.2,3,`<div class="row" style="gap:4px;margin-bottom:8px"><span class="chip rose">今天到期</span><span class="chip">${energy(3,'green',10)}</span></div>`),card('story','XS-128',1,'op-log + HLC 同步引擎',7.8,8,`<div style="margin-bottom:8px">${bar([[60,'#7C5CFF']])}<div class="xs faint" style="margin-top:4px">子任务 3/5</div></div>`,true),card('task','XS-131',2,'同步模块单元测试',5.1,2,`<div class="chip amber" style="margin-bottom:8px">⛔ 被 XS-128 阻塞</div>`)]],
+    ['评审','var(--brand)',2,[card('story','XS-120',1,'局域网 mDNS 自动发现',6.9,5),card('task','XS-125',2,'扫码配对流程',5.5,3)]],
+    ['完成','var(--green)',9,[card('task','XS-101',2,'Cargo 工作区初始化',4.0,1),card('story','XS-110',1,'Command Bus 原型',8.1,8)]],
+  ];
+  shell(toolbar('星枢 App', `<span class="chip">迭代 14 · 12/24 – 1/6</span><div class="seg" style="margin-left:6px"><span class="on">看板</span><span>列表</span><span>甘特</span><span>燃尽</span></div><div style="flex:1"></div><span class="btn">${ico('filter',14)} 我负责的</span><span class="btn">排序：权重 ↓</span><span class="btn pri">${ico('plus',14)} 新建事项</span>`) +
+  `<div class="content" style="display:flex;gap:16px;padding-right:0">
+    <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-width:0">
+      ${cols.map(([n,c,cnt,cards])=>`<div><div class="colh"><span class="dot" style="background:${c}"></span>${n}<span class="faint" style="font-weight:400">${cnt}</span><span class="faint" style="margin-left:auto">${ico('plus',14)}</span></div>${cards.join('')}</div>`).join('')}
+    </div>
+    <div style="width:360px;flex:none;border-left:1px solid var(--border);padding:0 22px;margin-top:-20px;padding-top:18px;overflow:hidden">
+      <div class="row xs muted"><span class="type" style="background:#7C5CFF">${ico('story',12)}</span>XS-128 · 需求<span style="margin-left:auto">${ico('more',16)}</span></div>
+      <div style="font-size:18px;font-weight:650;margin:8px 0 12px">op-log + HLC 同步引擎</div>
+      <div class="field"><span>状态</span><span><span class="chip sky">◐ 进行中</span></span></div>
+      <div class="field"><span>优先级</span><span><span class="prio p1">P1</span> 高</span></div>
+      <div class="field"><span>负责人</span><span class="row"><span class="avatar" style="width:20px;height:20px;font-size:8px">Ya</span>我</span></div>
+      <div class="field"><span>故事点</span><span>8</span></div>
+      <div class="field"><span>截止</span><span>1月3日 周日</span></div>
+      <div class="field"><span>精力</span><span>${energy(3,'green')} 深度工作 · 已排 2 个时间块</span></div>
+      <div class="card" style="padding:12px;margin:10px 0;background:var(--surface2);border:0"><div class="row sm"><b>权重 7.8</b><span class="xs faint">= (价值 8 + 紧迫 6 + 风险 9) ÷ 工作量 3</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px" class="xs">${[['价值',8],['紧迫',6],['风险',9],['工作量',3]].map(([k,v])=>`<div><div class="faint">${k}</div>${bar([[v*10,'#7C5CFF']])}</div>`).join('')}</div></div>
+      <div class="b sm" style="margin:12px 0 6px">子任务 3/5</div>
+      ${[['HLC 时钟实现',1],['op-log 表结构',1],['推拉协议',1],['冲突收件箱',0],['压缩与快照',0]].map(([t,d])=>`<div class="row sm" style="padding:4px 0"><span class="check ${d?'done':''}">${d?ico('task',10):''}</span><span class="${d?'faint':''}">${t}</span></div>`).join('')}
+      <div class="b sm" style="margin:12px 0 6px">关联</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip">${ico('notes',11)} op-log 方案</span><span class="chip">${ico('notes',11)} 需求评审 12/30</span><span class="chip amber">⛔ 阻塞 XS-131</span><span class="chip">${ico('ledger',11)} 花费 ¥86</span></div>
+      <div class="b sm" style="margin:14px 0 6px">动态</div>
+      <div class="xs muted col" style="gap:6px"><div class="row"><span class="orb" style="width:14px;height:14px"></span><span><b style="color:var(--text)">Codex</b> 将 2 个时间块排进精力高峰 · 2 小时前</span><span style="margin-left:auto;color:var(--violet-t)">撤销</span></div><div class="row"><span class="avatar" style="width:14px;height:14px;font-size:6px">Ya</span>状态 待处理 → 进行中 · 昨天</div></div>
+    </div>
+  </div>`);
+};
+
+S.calendar = () => {
+  const days = [['一',28,7],['二',29,8],['三',30,8],['四',31,10],['五',1,4],['六',2,5],['日',3,3]];
+  const ev = [
+    [0,9,10,'周会','沟通',2,'amber'],[0,14,17,'XS-120 编码','深度工作',3,'green'],[0,19.5,20.5,'跑步','体力',1,'sky'],
+    [1,10,12,'设计稿评审','沟通',2,'amber'],[1,15,16,'牙医复诊','事务 · ¥260',1,'rose'],[1,20,21,'读书','恢复',1,'green'],
+    [2,9.5,9.8,'晨间规划','',1,'green'],[2,10,12,'XS-128 同步引擎','深度工作',3,'green'],[2,15,16,'需求评审会','沟通',2,'amber'],[2,19.5,20.5,'健身','体力',1,'sky'],
+    [3,10,11,'设计评审','✦ Codex 已移动',2,'green'],[3,14,16,'单元测试','午后低谷 · 不匹配',3,'rose'],[3,18,21,'跨年聚餐','预计 ¥300',2,'amber'],
+    [4,10,12,'补觉 · 恢复','恢复',0,'sky'],[4,15,17,'看电影','预计 ¥90',1,'green'],
+    [5,9.5,11.5,'深度工作块','XS-153',3,'green'],[6,14,15,'周复盘','✦ Codex 生成提纲',1,'amber'],
+  ];
+  const HH = 46, H0 = 8, H1 = 22;
+  const tone = { green:C.g, amber:C.a, rose:C.r, sky:C.s };
+  const mini = (() => { let h='<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px" class="xs">'+['一','二','三','四','五','六','日'].map(d=>`<span class="faint">${d}</span>`).join(''); const start=1; for(let i=0;i<35;i++){const d=i-start+1; const lbl=d<1?'':d>31?'':d; const load=[3,5,7,8,4,6,2,9,5,6][d%10]; h+=`<span style="padding:3px 0;border-radius:6px;${d===30?'background:var(--grad-ai);color:#fff;font-weight:700':''}">${lbl}${lbl&&d!==30?`<i style="display:block;width:4px;height:4px;border-radius:50%;margin:1px auto 0;background:${load>=8?C.r:load>=6?C.a:C.g}"></i>`:''}</span>`;} return h+'</div>'; })();
+  shell(toolbar('2026年12月 – 2027年1月', `<span class="btn ghost">${ico('chevL',14)}</span><span class="btn">今天</span><span class="btn ghost">${ico('chevR',14)}</span><div class="seg" style="margin-left:6px"><span>日</span><span>3 日</span><span class="on">周</span><span>月</span><span>年</span></div><div style="flex:1"></div><span class="chip line">${ico('bolt',12)} 显示精力</span><span class="btn ai">${ico('spark',14)} 按精力自动排程</span><span class="btn pri">${ico('plus',14)} 新建</span>`) +
+  `<div class="content" style="display:flex;gap:18px;padding:16px 24px">
+    <div style="width:220px;flex:none" class="col">
+      <div class="b sm" style="margin-bottom:8px">2026年12月</div>${mini}
+      <div class="sec" style="padding-left:0">日历</div>
+      ${[['个人',C.g],['工作',C.v],['账单与扣费',C.r],['事项截止',C.a],['Google · 节假日',C.s]].map(([n,c])=>`<div class="row sm" style="padding:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:${c}"></span>${n}</div>`).join('')}
+      <div class="card" style="margin-top:14px;padding:12px"><div class="b sm">本周精力</div><div class="row" style="gap:5px;align-items:flex-end;height:60px;margin-top:8px">${days.map(([d,n,l])=>`<div class="grow col" style="align-items:center;gap:3px"><div style="width:100%;height:${l*5}px;border-radius:4px;background:${l>=10?C.r:l>=8?C.a:C.g}"></div><span class="xs faint">${d}</span></div>`).join('')}</div><div class="xs muted" style="margin-top:8px">周四超载 <b style="color:var(--rose-t)">10/10</b>，建议把单元测试移到周六上午。</div><span class="btn ai" style="margin-top:8px;height:26px;font-size:12px">${ico('spark',12)} 一键调整</span></div>
+    </div>
+    <div class="grow card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+      <div class="wk" style="border-bottom:1px solid var(--border)"><div></div>${days.map(([d,n,l],i)=>`<div style="padding:8px 8px 8px;border-left:1px solid var(--border)"><div class="row"><span class="xs muted">周${d}</span><span style="font-size:18px;font-weight:650;${i===2?'color:#fff;background:var(--grad-ai);border-radius:8px;padding:0 7px':''}${i===4?';color:var(--rose-t)':''}">${n}</span>${i===4?'<span class="xs" style="color:var(--rose-t)">元旦</span>':''}<span class="xs tnum" style="margin-left:auto;color:${l>=10?'var(--rose-t)':l>=8?'var(--amber-t)':'var(--green-t)'}">${ico('bolt',10)}${l}/10</span></div><div style="margin-top:6px">${bar([[l*10,l>=10?C.r:l>=8?C.a:C.g]])}</div></div>`).join('')}</div>
+      <div class="wk" style="border-bottom:1px solid var(--border);font-size:11px"><div class="faint" style="padding:5px 6px">全天</div>${['','<span class="chip rose">💳 信用卡还款 ¥3,204</span>','<span class="chip amber">XS-142 截止</span>','<span class="chip violet">Netflix 扣费 ¥68</span>','<span class="chip sky">元旦</span>','',''].map(x=>`<div style="padding:4px;border-left:1px solid var(--border)">${x}</div>`).join('')}</div>
+      <div class="wk" style="position:relative;flex:1">
+        <div>${Array.from({length:H1-H0},(_, i)=>`<div class="xs faint tnum" style="height:${HH}px;padding:0 6px;text-align:right;transform:translateY(-7px)">${i? (H0+i)+':00':''}</div>`).join('')}</div>
+        ${days.map((_,di)=>`<div style="position:relative;border-left:1px solid var(--border);${di===2?'background:rgba(124,92,255,.04)':''}">${Array.from({length:H1-H0},()=>`<div style="height:${HH}px;border-top:1px solid var(--border)"></div>`).join('')}
+          ${ev.filter(e=>e[0]===di).map(([d,s,e,t,sub,en,tn])=>`<div class="ev" style="top:${(s-H0)*HH+1}px;height:${(e-s)*HH-3}px;background:var(--${tn}-s);border-color:${tone[tn]}"><div class="row" style="gap:4px"><b class="ellipsis grow">${t}</b>${en?energy(en,tn,10):''}</div>${(e-s)>=1?`<div class="muted ellipsis">${sub}</div>`:''}</div>`).join('')}
+          ${di===2?`<div style="position:absolute;left:0;right:0;top:${(15.47-H0)*HH}px;height:2px;background:var(--rose)"><span style="position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rose)"></span></div>`:''}
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`);
+};
+
+S.todo = () => {
+  const lists = [['inbox','收件箱',3],['today','今天',4,true],['calendar','计划中',12],['star','重要',2],['bolt','低精力可做',5],['clock','5 分钟搞定',3]];
+  const item = (t,meta,opts={}) => `<div class="row" style="padding:10px 12px;border-radius:9px;${opts.sel?'background:var(--select)':''};gap:10px"><span class="check ${opts.done?'done':''}">${opts.done?ico('task',10):''}</span><div class="grow"><div class="${opts.done?'faint':''}" style="${opts.done?'text-decoration:line-through':''}">${t}</div><div class="row xs muted" style="gap:8px;margin-top:2px">${meta}</div></div>${opts.right||''}</div>`;
+  shell(toolbar('今天', `<span class="xs faint">12月30日 · 4 项待完成</span><div style="flex:1"></div><span class="btn">${ico('filter',14)} 分组：时段</span><span class="btn ai">${ico('spark',14)} 帮我排进日历</span>`) +
+  `<div class="content" style="display:grid;grid-template-columns:210px 1fr 320px;gap:20px">
+    <div class="col" style="gap:2px">
+      ${lists.map(([ic,n,c,on])=>`<div class="nav ${on?'on':''}" style="${on?'':''}">${ic==='bolt'?ico('bolt',15):ico(ic,16)}${n}<span class="n">${c}</span></div>`).join('')}
+      <div class="sec">标签</div>
+      ${[['生活',C.g],['工作',C.v],['家庭',C.s],['财务',C.a]].map(([n,c])=>`<div class="nav"><span class="dot" style="background:${c}"></span>${n}</div>`).join('')}
+    </div>
+    <div class="col" style="gap:4px;min-width:0">
+      <div class="card row" style="padding:10px 12px;gap:10px;margin-bottom:10px">${ico('plus',16,'style="color:var(--violet-t)"')}<span class="grow">明天下午3点 交物业费 ¥420 <span style="color:var(--violet-t)">#生活</span> <span style="color:var(--amber-t)">⚡1</span></span><span class="xs faint">回车添加 · 自然语言自动识别</span></div>
+      <div class="row xs" style="padding:4px 12px;gap:8px"><span class="b" style="color:var(--rose-t)">逾期</span><span class="faint">1</span></div>
+      ${item('续费域名 xingshu.app','<span style="color:var(--rose-t)">昨天</span><span>#财务</span><span>预计 ¥79</span>',{right:energy(1,'green')})}
+      <div class="row xs" style="padding:12px 12px 4px;gap:8px"><span class="b">下午</span><span class="faint">精力 一般 · 适合事务</span></div>
+      ${item('整理 12 月发票并提交报销','<span>15:00 前</span><span>#工作</span><span>${ico("link",11)} 2 笔待报销</span>',{sel:true,right:energy(1,'green')})}
+      ${item('回复房东关于续租的消息','<span>#生活</span><span>5 分钟</span>',{right:energy(1,'green')})}
+      <div class="row xs" style="padding:12px 12px 4px;gap:8px"><span class="b">晚上</span><span class="faint">精力 低 · 适合轻松的事</span></div>
+      ${item('给妈妈打电话','<span>19:00</span><span>#家庭</span><span>${ico("repeat",11)} 每周三</span>',{right:energy(1,'green')})}
+      ${item('写 XS-131 测试用例草稿','<span>#工作</span><span>来自事项</span>',{right:`<span class="chip rose">${energy(3,'rose',10)} 不匹配</span>`})}
+      <div class="row xs" style="padding:12px 12px 4px;gap:8px"><span class="b faint">已完成</span><span class="faint">2</span></div>
+      ${item('交房租 ¥3,800','<span class="ai-mark">'+ico('spark',10)+' 已自动记账</span>',{done:true})}
+      ${item('晨间规划','<span>09:30</span>',{done:true})}
+    </div>
+    <div class="card col" style="gap:12px;align-self:start">
+      <div class="row"><span class="check"></span><b style="font-size:15px">整理 12 月发票并提交报销</b></div>
+      <div class="field"><span>截止</span><span>今天 15:00</span></div>
+      <div class="field"><span>提醒</span><span>14:30</span></div>
+      <div class="field"><span>精力</span><span>${energy(1,'green')} 事务</span></div>
+      <div class="field"><span>清单</span><span>#工作</span></div>
+      <div class="divider"></div>
+      <div class="b sm">步骤 1/3</div>
+      ${[['导出打车与餐饮发票',1],['核对金额 ¥214.40',0],['上传到报销系统',0]].map(([t,d])=>`<div class="row sm"><span class="check ${d?'done':''}" style="border-radius:4px">${d?ico('task',10):''}</span><span class="${d?'faint':''}">${t}</span></div>`).join('')}
+      <div class="b sm" style="margin-top:4px">关联</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip amber">${ico('ledger',11)} 打车 ¥86.40</span><span class="chip amber">${ico('ledger',11)} 聚餐 ¥128.00</span></div>
+      <div class="divider"></div>
+      <div class="row" style="gap:6px"><span class="btn grow">${ico('work',13)} 升级为事项</span><span class="btn grow">${ico('calendar',13)} 排进日历</span></div>
+    </div>
+  </div>`);
+};
+
+S.notes = () => {
+  const tree = [['日记',['12月30日 周三','12月29日 周二']],['会议',['需求评审 · 12/30','周会 · 12/28']],['想法',['星枢模块市场','精力模型 v2']],['读书',['《深度工作》']]];
+  shell(toolbar('需求评审 · 12/30', `<span class="xs faint">会议 · 编辑于 15:42 · 本地已保存</span><div style="flex:1"></div><span class="btn ghost">${ico('graph',15)}</span><span class="btn ghost">${ico('history',15)}</span><span class="btn">${ico('link',14)} 分享</span>`) +
+  `<div class="content" style="display:grid;grid-template-columns:220px 1fr 280px;gap:0;padding:0">
+    <div style="border-right:1px solid var(--border);padding:16px 12px" class="col">
+      <div class="row sm faint" style="padding:0 8px 8px">${ico('search',13)} 搜索笔记</div>
+      ${tree.map(([f,items])=>`<div class="row sm b" style="padding:8px 8px 4px">${ico('chevD',13)}${f}</div>${items.map(i=>`<div class="nav" style="height:30px;padding-left:28px;font-size:12.5px;${i.startsWith('需求')?'background:var(--select);color:var(--text);font-weight:600':''}">${i}</div>`).join('')}`).join('')}
+    </div>
+    <div class="editor" style="padding:28px 56px;overflow:hidden">
+      <div style="font-size:28px;font-weight:700">需求评审 · 12/30</div>
+      <div class="row" style="gap:6px;margin-top:10px"><span class="chip violet">#会议</span><span class="chip violet">#星枢</span><span class="chip">${ico('calendar',11)} 15:00 需求评审会</span><span class="chip">${ico('work',11)} 星枢 App</span></div>
+      <h2>结论</h2>
+      <p>同步方案采用 <span class="wl">[[op-log 方案]]</span>：每个写操作都是带 HLC 时间戳的 op，字段级合并，富文本走 CRDT。无法自动合并的冲突进入<b>冲突收件箱</b>，由用户裁决。</p>
+      <p>局域网阶段使用 mDNS 自动发现，扫码配对时二维码里包含证书指纹，避免中间人。</p>
+      <h2>行动项</h2>
+      ${[['修复离线重复流水','XS-142','rose'],['补充 HLC 时钟漂移测试',null],['评估云端 S3 存储成本 ≤ ¥50/月',null]].map(([t,k,c])=>`<div class="row" style="padding:5px 0;font-size:14px"><span class="check" style="border-radius:4px"></span>${t}${k?`<span class="chip ${c}">${ico('bug',11)} ${k}</span>`:''}</div>`).join('')}
+      <h2>相关花费</h2>
+      <div class="card" style="padding:12px 14px;margin-top:6px"><div class="row xs faint">${ico('ledger',12)} 嵌入 · 实时记账查询 <code style="margin-left:6px">项目 = 星枢 AND 月份 = 本月</code></div><div class="row" style="margin-top:6px"><span>本月星枢项目花费</span><b class="tnum" style="margin-left:auto;font-size:18px">¥1,284.40</b></div><div style="margin-top:8px">${bar([[45,'#7C5CFF'],[30,'#22D3EE'],[25,'#F59E0B']])}</div><div class="row xs muted" style="gap:12px;margin-top:6px"><span>服务器 45%</span><span>域名 30%</span><span>打车 25%</span></div></div>
+      <div class="card ai-border row" style="margin-top:18px;padding:10px 12px;gap:8px">${ico('spark',15,'style="color:#9B85FF"')}<span class="sm grow">检测到 3 个行动项，其中 2 个还不是事项。</span><span class="btn ai" style="height:26px">转为事项并排期</span></div>
+    </div>
+    <div style="border-left:1px solid var(--border);padding:18px 16px" class="col">
+      <div class="b sm">关系图谱</div>
+      <svg viewBox="0 0 240 170" width="100%" height="170" style="margin:6px 0 10px;color:var(--text)">
+        <g stroke="currentColor" opacity=".22"><line x1="120" y1="85" x2="50" y2="40"/><line x1="120" y1="85" x2="195" y2="40"/><line x1="120" y1="85" x2="45" y2="135"/><line x1="120" y1="85" x2="200" y2="130"/><line x1="120" y1="85" x2="125" y2="20"/><line x1="50" y1="40" x2="125" y2="20"/></g>
+        <circle cx="120" cy="85" r="11" fill="#7C5CFF"/><circle cx="50" cy="40" r="7" fill="#22D3EE"/><circle cx="195" cy="40" r="7" fill="#E5484D"/><circle cx="45" cy="135" r="6" fill="#F59E0B"/><circle cx="200" cy="130" r="7" fill="#10B981"/><circle cx="125" cy="20" r="5" fill="#22D3EE"/>
+        <g font-size="10.5" fill="currentColor" opacity=".7"><text x="20" y="28">op-log 方案</text><text x="175" y="28">XS-142</text><text x="16" y="155">¥ 星枢项目</text><text x="170" y="152">12/30 日记</text></g></svg>
+      <div class="b sm">反向链接 · 3</div>
+      ${[['notes','12月30日 日记','“下午开了需求评审…”'],['story','XS-128 同步引擎','关联笔记'],['notes','op-log 方案','“结论见 需求评审 · 12/30”']].map(([i,t,s])=>`<div class="card" style="padding:9px 11px;margin-top:8px"><div class="row sm b">${ico(i,13)}${t}</div><div class="xs muted" style="margin-top:2px">${s}</div></div>`).join('')}
+      <div class="b sm" style="margin-top:16px">Codex 操作</div>
+      <div class="col" style="gap:6px;margin-top:8px">${['总结为 3 句话','提取决策并写入事项描述','生成下次会议议程','翻译为英文'].map(t=>`<div class="row sm" style="padding:7px 10px;border-radius:8px;background:var(--surface2)">${ico('spark',13,'style="color:var(--violet-t)"')}${t}</div>`).join('')}</div>
+    </div>
+  </div>`);
+};
+
+S.codex = () => {
+  const threads = [['把评审挪到精力好的时段','刚刚',true],['生成 2027 年度预算','10:24'],['整理本周账单并分类','昨天'],['做一个读书模块','12/27'],['每周日 20:00 生成周复盘','12/22 · 自动化']];
+  const tools = [['ledger','记账',12,'提议'],['work','事项',9,'提议'],['todo','待办',6,'自动'],['calendar','日历',7,'提议'],['notes','笔记',8,'自动'],['settings','系统',6,'强确认']];
+  shell(toolbar('Codex 助手', `<span class="chip green"><span class="dot" style="background:var(--green)"></span>codex app-server 已连接</span><span class="chip">工作目录：个人空间</span><div style="flex:1"></div><span class="btn">${ico('history',14)} 审计日志</span><span class="btn pri">${ico('plus',14)} 新对话</span>`) +
+  `<div class="content" style="display:grid;grid-template-columns:240px 1fr 320px;gap:0;padding:0">
+    <div style="border-right:1px solid var(--border);padding:14px 10px" class="col">
+      <div class="sec" style="padding-top:0">对话</div>
+      ${threads.map(([t,d,on])=>`<div style="padding:9px 10px;border-radius:8px;${on?'background:var(--select)':''}"><div class="sm ${on?'b':''} ellipsis">${t}</div><div class="xs faint">${d}</div></div>`).join('')}
+      <div class="sec">快捷指令</div>
+      ${['/规划下周','/月度复盘','/记一笔','/整理收件箱','/生成模块'].map(t=>`<div class="nav" style="height:30px;font-size:12.5px">${t}</div>`).join('')}
+    </div>
+    <div class="col" style="padding:20px 48px;gap:14px;overflow:hidden">
+      <div class="msg-u" style="align-self:flex-end;max-width:520px">帮我做一个“读书”模块：书单、阅读进度、读书笔记；每天读 30 分钟的计划排进日历精力低的时段，买书的花费记到“学习”分类。</div>
+      <div class="row" style="gap:10px;align-items:flex-start"><div class="orb" style="width:28px;height:28px"></div><div class="col grow" style="gap:10px">
+        <div class="trace" style="padding:10px 12px;border-radius:10px;background:var(--surface2)">
+          ${[['module.scaffold','生成模块清单 reading（实体 3 · 视图 2 · 命令 6）'],['notes.create','创建笔记本「读书」'],['calendar.find_slots','精力 = 低 · 每天 30 分钟 · 找到 21:30–22:00'],['ledger.rules.add','规则：商家含“京东图书/当当” → 学习 › 书籍']].map(([c,s])=>`<div class="row">${ico('todo',13,'style="color:var(--green-t)"')}<code>${c}</code><span class="ellipsis">${s}</span></div>`).join('')}
+        </div>
+        <div style="font-size:13.5px;line-height:1.7">好的！读书模块已生成好，下面是 4 项变更。模块会出现在侧边栏，并且自动拥有 Codex 工具（如 <code>reading.add_book</code>）。每日阅读安排在 21:30，那是你精力较低但仍可专注轻任务的时段。</div>
+        <div class="cs ai-border" style="max-width:640px">
+          <div class="row"><span class="ai-text">变更预览 · 4 项</span><span class="xs faint" style="margin-left:auto">变更集 #cs_8f21 · 可整体撤销</span></div>
+          ${[['modules','模块 · 新建','读书 reading：书单 / 进度 / 读书笔记'],['notes','笔记 · 新建','笔记本「读书」'],['calendar','日历 · 新建重复日程','每日阅读 21:30–22:00 · '+energy(1,'green',10)+' 匹配'],['ledger','账本 · 新建规则','京东图书 / 当当 → 学习 › 书籍']].map(([i,k,v])=>`<div class="cs-item row" style="gap:10px"><span class="check done" style="border-radius:4px;background:var(--brand);border-color:var(--brand)">${ico('task',10)}</span><div class="grow"><div class="xs faint row">${ico(i,12)} ${k}</div><div>${v}</div></div></div>`).join('')}
+          <div class="row" style="gap:6px"><span class="btn ai grow">应用 4 项</span><span class="btn">逐条审阅</span><span class="btn ghost">拒绝</span></div>
+        </div>
+      </div></div>
+      <div style="flex:1"></div>
+      <div class="composer" style="border:0;padding:0"><div class="box"><div class="faint sm" style="height:40px">继续对话，或输入 / 使用快捷指令…</div><div class="row"><span class="chip line">${ico('attach',11)} 附件</span><span class="chip line">@ 引用实体</span><span class="chip line">模型：gpt-5-codex</span><div style="flex:1"></div><span class="btn ai" style="height:28px">${ico('send',14)} 发送</span></div></div></div>
+    </div>
+    <div style="border-left:1px solid var(--border);padding:16px" class="col">
+      <div class="b sm">能力与权限</div><div class="xs faint" style="margin:2px 0 10px">星枢 MCP Server · 48 个工具</div>
+      ${tools.map(([i,n,c,lv])=>`<div class="row sm" style="padding:8px 0;border-bottom:1px solid var(--border)">${ico(i,15)}<span class="grow">${n} <span class="faint xs">${c} 个工具</span></span><span class="chip ${lv==='自动'?'green':lv==='强确认'?'rose':'violet'}">${lv} ${ico('chevD',10)}</span></div>`).join('')}
+      <div class="b sm" style="margin-top:16px">最近操作</div>
+      <div class="col xs" style="gap:8px;margin-top:8px">
+        ${[['已应用','移动「设计评审」到 周四 10:00','2 分钟前'],['自动','分类 14 笔流水','今天 09:12'],['已拒绝','删除 3 条重复流水','昨天'],['已应用','新建预算 2027 年度','昨天']].map(([s,t,d])=>`<div class="row" style="gap:8px"><span class="chip ${s==='已拒绝'?'rose':s==='自动'?'green':'violet'}" style="height:18px;font-size:10.5px">${s}</span><span class="grow ellipsis">${t}</span><span class="faint">${d}</span></div>`).join('')}
+      </div>
+      <div style="flex:1"></div>
+      <div class="card" style="padding:12px;background:var(--surface2);border:0"><div class="row sm b">${ico('shield',14)} 安全</div><div class="xs muted" style="margin-top:4px;line-height:1.6">所有写操作先生成变更预览；删除与批量修改需二次确认；每个变更集都可在 30 天内撤销。</div></div>
+    </div>
+  </div>`);
+};
+
+S.sync = () => {
+  const navs = ['通用','外观','同步与存储','设备','安全与加密','Codex','模块','快捷键','关于'];
+  const devs = [['desktop','Ya 的台式机','Windows 11 · 本机 · 服务器宿主','刚刚',true],['laptop','MacBook Air','macOS 15 · 局域网','2 分钟前'],['phone','iPhone 16','iOS 19 · 局域网','8 分钟前'],['phone','Pixel 9','Android 16 · 离线 · 3 项待同步','1 小时前']];
+  shell(toolbar('设置') + `<div class="content" style="display:grid;grid-template-columns:200px 1fr;gap:28px">
+    <div class="col" style="gap:2px">${navs.map(n=>`<div class="nav ${n==='同步与存储'?'on':''}">${n}</div>`).join('')}</div>
+    <div class="col" style="gap:16px;max-width:1000px">
+      <div><div style="font-size:20px;font-weight:650">同步与存储</div><div class="sm muted">本地优先：所有数据都先存在本机，服务器只负责多设备同步与备份。</div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div class="card col" style="gap:8px"><div class="row">${ico('desktop',18)}<b>本地存档</b><span class="chip green" style="margin-left:auto">启用</span></div><div class="xs muted">D:\\XingShu\\data · SQLCipher 加密</div><div class="row xs" style="gap:16px"><span>数据 <b>186 MB</b></span><span>附件 <b>1.2 GB</b></span></div><div class="row" style="gap:6px;margin-top:4px"><span class="btn" style="height:26px">导出 .xspack</span><span class="btn ghost" style="height:26px">更改位置</span></div></div>
+        <div class="card col ai-border" style="gap:8px"><div class="row">${ico('wifi',18)}<b>局域网服务器</b><span class="chip green" style="margin-left:auto"><span class="dot" style="background:var(--green)"></span>已连接</span></div><div class="xs muted">星枢服务器 · 192.168.1.20:7420 · mDNS 自动发现</div><div class="row xs" style="gap:16px"><span>延迟 <b>3 ms</b></span><span>上次同步 <b>刚刚</b></span></div><div class="row" style="gap:6px;margin-top:4px"><span class="btn" style="height:26px">${ico('qr',13)} 配对新设备</span><span class="btn ghost" style="height:26px">服务器详情</span></div></div>
+        <div class="card col" style="gap:8px;border-style:dashed"><div class="row">${ico('cloud',18)}<b>云服务器</b><span class="chip" style="margin-left:auto">未配置</span></div><div class="xs muted">部署 xs-server（Docker + Postgres + HTTPS）后在此添加地址，协议与局域网一致。</div><div class="row" style="gap:6px;margin-top:auto"><span class="btn pri" style="height:26px">${ico('plus',13)} 添加云服务器</span><span class="btn ghost" style="height:26px">部署指南</span></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px">
+        <div class="card" style="padding:0">
+          <div class="row" style="padding:12px 14px;border-bottom:1px solid var(--border)"><b>设备</b><span class="xs faint">4 台 · 全部属于个人空间</span><span class="btn" style="height:26px;margin-left:auto">${ico('qr',13)} 扫码添加</span></div>
+          ${devs.map(([i,n,s,t,me])=>`<div class="row" style="padding:11px 14px;border-bottom:1px solid var(--border);gap:12px"><span style="width:34px;height:34px;border-radius:9px;background:var(--surface2);display:grid;place-items:center">${ico(i,17)}</span><div class="grow"><div class="sm b">${n} ${me?'<span class="chip violet" style="height:18px">本机</span>':''}</div><div class="xs muted">${s}</div></div><span class="xs faint">${t}</span></div>`).join('')}
+        </div>
+        <div class="col" style="gap:14px">
+          <div class="card col" style="gap:8px"><div class="row">${ico('lock',16)}<b>端到端加密</b><span class="chip green" style="margin-left:auto">已开启</span></div><div class="xs muted" style="line-height:1.6">服务器只保存密文。空间密钥保存在设备钥匙串中，新设备需扫码授权。</div><div class="row xs muted" style="gap:6px">${ico('shield',13)} 恢复密钥已备份 · 2026-12-02</div></div>
+          <div class="card col" style="gap:8px"><div class="row">${ico('history',16)}<b>时间机器</b><span class="xs faint" style="margin-left:auto">op-log 共 48,213 条</span></div>
+            <div style="position:relative;height:28px"><div style="position:absolute;top:12px;left:0;right:0;height:4px;border-radius:4px;background:var(--chip)"></div><div style="position:absolute;top:12px;left:0;width:100%;height:4px;border-radius:4px;background:var(--grad-ai)"></div><div style="position:absolute;top:6px;right:-2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div></div>
+            <div class="row xs faint"><span>2026-03-14 创建</span><span style="margin-left:auto">现在</span></div></div>
+          <div class="card row" style="gap:10px">${ico('inbox',16)}<div class="grow"><b class="sm">冲突收件箱</b><div class="xs muted">0 项待处理 · 本月自动合并 37 次</div></div>${ico('chevR',14)}</div>
+        </div>
+      </div>
+      <div class="card row" style="gap:12px;background:var(--surface2);border:0">${ico('server',18)}<div class="grow"><b class="sm">把这台电脑作为局域网服务器</b><div class="xs muted">内嵌启动 xs-server，其他设备可在同一 Wi-Fi 下自动发现。适合测试阶段。</div></div><span style="width:40px;height:22px;border-radius:11px;background:var(--brand);position:relative"><i style="position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff"></i></span></div>
+    </div></div>`);
+};
+
+(S[scr] || S.today)();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星枢 XingShu · 全平台界面设计图画廊</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI Variable','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:radial-gradient(1100px 600px at 0% 0%,rgba(124,92,255,.12),transparent 55%),radial-gradient(900px 600px at 100% 0%,rgba(34,211,238,.11),transparent 55%),#F6F5FA;color:#1D1C26;line-height:1.5;padding:28px 32px}
+header{max-width:1360px;margin:0 auto 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid rgba(42,32,88,.08)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:40px;height:40px;border-radius:12px}
+h1{font-size:21px;font-weight:700}
+.sub{font-size:12.5px;color:rgba(29,28,38,.58)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:7px 15px;border-radius:99px;border:1px solid rgba(42,32,88,.10);background:#FFFFFF;color:#1D1C26;cursor:pointer;font-size:13px;box-shadow:0 3px 10px -4px rgba(68,52,130,.12)}
+.tab.on{background:linear-gradient(135deg,#7C5CFF,#5B86FF,#22D3EE);border-color:transparent;color:#fff;font-weight:600}
+.grid{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:22px}
+.card{background:#FFFFFF;border:1px solid rgba(42,32,88,.07);border-radius:18px;overflow:hidden;box-shadow:0 10px 28px -12px rgba(68,52,130,.14);transition:transform .16s,box-shadow .16s}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px -12px rgba(124,92,255,.26)}
+.card img{width:100%;display:block;cursor:zoom-in;background:#F1EFF9}
+.meta{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.title{font-size:14.5px;font-weight:700}
+.desc{font-size:12px;color:rgba(29,28,38,.58);margin-top:2px}
+.tag{font-size:11px;padding:3px 10px;border-radius:99px;background:rgba(124,92,255,.12);color:#5B3FE0;font-weight:600;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(5,6,10,.88);backdrop-filter:blur(8px);display:none;place-items:center;padding:24px;z-index:99;cursor:zoom-out}
+.modal.open{display:grid}
+.modal img{max-width:96vw;max-height:92vh;border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.7)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="brand/logo.svg" alt="星枢" />
+    <div><h1>星枢 XingShu · 全平台界面设计图</h1><div class="sub">自主原创 · Rust 全栈（Tauri 2 + Leptos）· 视觉语言「星轨 Orbit」· 点击图片放大</div></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-f="all">全部 (13)</button>
+    <button class="tab" data-f="win">Windows (5)</button>
+    <button class="tab" data-f="mac">macOS (4)</button>
+    <button class="tab" data-f="ios">iOS (2)</button>
+    <button class="tab" data-f="android">Android (2)</button>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<div class="modal" id="modal"><img id="mimg" /></div>
+<script>
+const ITEMS = [
+  ['win','win-01-today-codex.png','Windows · 今日中枢 + Codex 面板','Fluent 2 清透浅色 · 精力曲线、今日安排、账本、迭代 14 与右侧 Codex 变更预览'],
+  ['win','win-02-work-board.png','Windows · 事项看板与权重','类 Jira/PingCode 四列看板 + 右侧详情（WSJF 权重公式、子任务、动态撤销）'],
+  ['win','win-03-calendar-energy.png','Windows · 日历与精力管理','周视图 + 每日精力油量条 + 全天账单/截止聚合 + Codex 自动排程'],
+  ['win','win-04-codex-studio.png','Windows · Codex 助手工作台','AI 一键生成「读书」新模块 + MCP 48 工具权限分级与审计日志'],
+  ['win','win-05-sync-storage.png','Windows · 同步与存储','本地 SQLCipher + 局域网 mDNS 服务器 + 云服务器配置 + 时间机器'],
+  ['mac','mac-01-ledger.png','macOS · 记账流水与预算','Vibrancy 浅色三栏 · 复式记账流水、支出构成环图、预算信封与 Codex 建议'],
+  ['mac','mac-02-ledger-plan.png','macOS · 记账规划与预测','净资产与现金流预测（含日历安排）+ What-if 情景模拟 + 2027 零基年度预算'],
+  ['mac','mac-03-todo.png','macOS · 待办与时段精力','自然语言快速捕获 + 按精力时段分组 + 一键升级事项 / 排进日历'],
+  ['mac','mac-04-notes.png','macOS · 笔记与关系图谱','块编辑器 + [[双向链接]] + 实时记账查询嵌入 + 关系图谱与反向链接'],
+  ['ios','ios-01-calendar-energy-codex.png','iOS · 日历 / 精力评估 / Codex 语音','Liquid Glass 悬浮标签栏 · 新建安排精力匹配提醒 · 语音快速记账+待办'],
+  ['ios','ios-02-today-ledger-notes.png','iOS · 今日中枢 / 账本 / 笔记','iOS 原生大标题与卡片层次 · 跨模块联动'],
+  ['android','android-01-work-notes-widgets.png','Android · 事项看板 / 笔记 / 桌面小组件','Material 3 Expressive 清透浅色 · 看板 + AI 操作栏 + 精力/记账/日程/Codex 小组件'],
+  ['android','android-02-today-ledger-sync.png','Android · 今日 / 账本 / 局域网配对','今日概览 + 账本流水 + mDNS 局域网扫码配对桌面 Codex 主机'],
+];
+const grid = document.getElementById('grid');
+function render(f) {
+  grid.innerHTML = ITEMS.filter(x => f === 'all' || x[0] === f).map(([p, file, title, desc]) => `
+    <div class="card"><img src="screens/${file}" alt="${title}" onclick="openM('screens/${file}')" /><div class="meta"><div><div class="title">${title}</div><div class="desc">${desc}</div></div><span class="tag">${p.toUpperCase()}</span></div></div>`).join('');
+}
+function openM(src){ document.getElementById('mimg').src = src; document.getElementById('modal').classList.add('open'); }
+document.getElementById('modal').onclick = () => document.getElementById('modal').classList.remove('open');
+document.getElementById('tabs').onclick = e => {
+  if (!e.target.dataset.f) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === e.target));
+  render(e.target.dataset.f);
+};
+render('all');
+</script>
+</body>
+</html>

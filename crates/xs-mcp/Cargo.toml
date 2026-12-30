@@ -1,0 +1,15 @@
+[package]
+name = "xs-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+xs-domain.workspace = true
+xs-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+xs-store.workspace = true
+xs-modules.workspace = true

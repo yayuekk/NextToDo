@@ -1,0 +1,14 @@
+[package]
+name = "xs-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+xs-domain.workspace = true
+xs-design.workspace = true
+xs-store.workspace = true
+xs-core.workspace = true
+xs-modules.workspace = true
+xs-mcp.workspace = true
+serde_json.workspace = true

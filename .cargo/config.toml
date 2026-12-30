@@ -1,0 +1,4 @@
+# 星枢 XingShu · Cargo 编译加速配置
+[build]
+# 开启增量编译，减少日常改动重编时间
+incremental = true

@@ -1,0 +1,13 @@
+# 公共内核路径契约（每行一个路径，支持目录或文件，相对仓库根目录）。
+# 这些路径在 main 与四条平台分支上必须逐字节一致。
+# 只修改 main，再通过 scripts/sync-platforms.ps1 或手工 merge 同步到平台分支。
+crates/
+apps/server/
+Cargo.toml
+Cargo.lock
+.cargo/config.toml
+design/tokens.json
+.github/workflows/core-sync.yml
+scripts/core-paths.txt
+scripts/sync-platforms.ps1
+scripts/verify-fast.ps1
