@@ -82,7 +82,7 @@ git merge main
 git push origin windows
 ```
 
-> `-Push` 会推送四条平台分支。GitHub 分支保护会拒绝 force push 与删除，但允许正常 fast-forward 推送。
+> `-Push` 会推送四条平台分支。GitHub 分支保护会拒绝 force push 与删除；仓库 Owner 可以直接推送正常的合并提交，非管理员协作者应通过 PR 合入。
 
 ### 3.2 开发某个平台的界面
 
@@ -119,12 +119,14 @@ macOS / iOS / Android 同理，只在各自分支开发；平台分支落后于 
 
 ### 4.3 分支保护
 
-五条长期分支应保持：
+五条长期分支均已启用分支保护：
 
-- 禁止 force push、禁止删除；
-- 合并前必须通过 `core-contract`，平台分支还需通过 `platform-lane`。
+- 关闭 force push 与分支删除；
+- PR 合并前必须通过 `core-contract`（`main`）或 `core-contract` + `platform-lane`（四条平台分支）；
+- PR 分支需与目标分支保持最新；
+- 为让仓库 Owner 能直接推送 `main → 平台分支` 的同步合并提交，未强制管理员同样受规则约束（`enforce_admins = false`）。Owner 直接推送后 GitHub 仍会自动运行 CI；日常开发与外部贡献应优先通过 PR。
 
-仓库管理员可在 GitHub 的 Settings → Branches / Rules 中调整评审人数等策略。
+仓库管理员可在 GitHub 的 Settings → Branches / Rules 中调整评审人数等策略；如需强制 Owner 也走 PR，可将 `enforce_admins` 设为 `true`，并改用 PR 进行内核同步。
 
 ## 5. 版本与发布
 

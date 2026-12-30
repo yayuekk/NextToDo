@@ -49,7 +49,7 @@ git switch android    # Android 界面与发布
 .\scripts\sync-platforms.ps1 -Push
 ```
 
-CI 会在每次平台分支推送时执行 `core-contract` 校验：任何公共内核文件与 `main` 不一致都会失败。详见[分支与发布流程](docs/04-Git分支与发布流程.md)。
+CI 会在每次平台分支推送时执行 `core-contract` 校验：任何公共内核文件与 `main` 不一致都会失败。五条长期分支均已启用分支保护：禁止强推与删除，PR 合并前需通过对应 CI 检查；仓库 Owner 保留直接推送内核同步合并提交的能力。详见[分支与发布流程](docs/04-Git分支与发布流程.md)。
 
 ---
 
