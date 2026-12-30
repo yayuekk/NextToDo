@@ -1,0 +1,50 @@
+name: Windows Platform Lane
+
+on:
+  push:
+    branches: [windows]
+  pull_request:
+    branches: [windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-lane-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  platform-lane:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Windows platform manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const expected = { platform: 'windows', branch: 'windows', tagPrefix: 'windows-v', runner: 'windows-latest' };
+          const m = JSON.parse(fs.readFileSync('platforms/windows/platform.json', 'utf8'));
+          if (m.platform !== expected.platform || m.branch !== expected.branch || m.release?.tagPrefix !== expected.tagPrefix || m.ci?.runner !== expected.runner) {
+            console.error('Unexpected Windows platform manifest:', m);
+            process.exit(1);
+          }
+          const refs = Array.isArray(m.designReferences) ? m.designReferences : [];
+          const missing = refs.filter((p) => !fs.existsSync(path.resolve(p)));
+          if (refs.length === 0 || missing.length > 0) {
+            console.error('Windows design references are missing or invalid:', missing);
+            process.exit(1);
+          }
+          console.log(`Windows platform lane manifest OK: ${m.displayName} (${refs.length} design references)`);
+          NODE
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test shared Rust core on Windows
+        run: cargo test --workspace
