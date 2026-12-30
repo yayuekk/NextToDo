@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "platform": "ios",
+  "branch": "ios",
+  "displayName": "星枢 XingShu · iOS",
+  "status": "planned",
+  "workspace": "platforms/ios",
+  "ui": {
+    "style": "iOS Liquid Glass · 原生大标题",
+    "signature": "悬浮毛玻璃标签栏、紫青极光悬浮球、语音沉浸态星空极光",
+    "primaryBreakpoints": ["mobile"]
+  },
+  "designReferences": [
+    "design/screens/ios-01-calendar-energy-codex.png",
+    "design/screens/ios-02-today-ledger-notes.png"
+  ],
+  "ci": {
+    "runner": "macos-latest"
+  },
+  "rustTargets": ["aarch64-apple-ios", "aarch64-apple-ios-simulator"],
+  "release": {
+    "tagPrefix": "ios-v",
+    "artifactFormats": ["ipa"],
+    "signing": "Xcode 自动签名 + Apple Distribution 证书 + Provisioning Profile"
+  }
+}
